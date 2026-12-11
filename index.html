@@ -586,11 +586,12 @@ window.REGLAS = {
     {
       id: "co_abono",
       cultivo: "todos",
-      tema: "Abonamiento",
-      texto: "¿Abona sus cultivos?",
+      tema: "Abonamiento y fertilización",
+      texto: "¿Abona o fertiliza sus cultivos?",
+      ayuda: "Abono es lo natural, como guano de corral o compost. Fertilizante es lo que se compra en bolsa, como urea o fosfato.",
       opciones: [
         { t: "Sí, en cada campaña o al menos una vez al año", c: "verde" },
-        { t: "A veces, cuando sobra abono", c: "amarillo" },
+        { t: "A veces, cuando sobra abono o hay fertilizante", c: "amarillo" },
         { t: "Nunca", c: "rojo" }
       ],
       prioridad: 4,
@@ -603,6 +604,29 @@ window.REGLAS = {
       senal30: "Tiene una ruma de guano descomponiéndose o ya lo aplicó.",
       validar: true,
       fuente: "Informe de cierre del proyecto C1729 de Cáritas Huari (productores que no abonaban); INIA, Manual de producción de maíz amiláceo."
+    },
+    // Fertilizante: estas dos preguntas solo juntan datos. Sus opciones
+    // no tienen color, así que todavía no cambian el plan. Cuando el
+    // agrónomo diga qué cantidades son adecuadas, se les puede poner
+    // color (c: "verde", "amarillo" o "rojo") y una acción.
+    {
+      id: "fe_anual",
+      cultivo: "todos",
+      tema: "Fertilizante cada año",
+      texto: "¿Pone fertilizante a su chacra todos los años?",
+      ayuda: "Cuente solo el fertilizante que se compra en bolsa, como urea o fosfato. El guano de corral no cuenta aquí.",
+      opciones: ["Sí, todos los años", "Algunos años, no siempre", "No, nunca"]
+    },
+    {
+      id: "fe_kilos",
+      // Solo si pone fertilizante (todos los años o algunos años).
+      soloSi: { fe_anual: [0, 1] },
+      // Solo palta: en maíz y otros cultivos no se mide por planta.
+      cultivo: "palta",
+      tema: "Fertilizante por palto",
+      texto: "En un año, ¿cuántos kilos de fertilizante le pone a cada palto?",
+      ayuda: "Sume todas las veces que lo aplica en el año. Si lo mide en puñados o latas, calcule más o menos.",
+      opciones: ["Menos de medio kilo", "De medio kilo a 1 kilo", "De 1 a 2 kilos", "Más de 2 kilos", "No sé"]
     },
     {
       id: "co_analisis",
@@ -942,7 +966,7 @@ window.REGLAS = {
       "Responda unas preguntas sobre su cultivo y reciba un plan hecho para su terreno.",
     inicioQuien:
       "Hecho en Perú para productores de Huari. Es gratis, no vende nada y no pide su nombre.",
-    inicioDuracion: "Son de 10 a 23 preguntas, según lo que cultive. Unos 10 minutos.",
+    inicioDuracion: "Son de 11 a 25 preguntas, según lo que cultive. Unos 10 minutos.",
     inicioSinSenal: "Gasta pocos datos y, una vez abierta, funciona sin señal.",
     inicioAyuda: "Si quiere, pida ayuda a un hijo o nieto.",
     botonEmpezar: "Empezar el chequeo",
