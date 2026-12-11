@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- utf-8 para que las tildes y la ñ se vean bien -->
+  <meta charset="utf-8">
+  <!-- Hace que el celular muestre la página a su ancho real (360 px) y no achicada -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Color de la barra del navegador en Android: añil, el color de la herramienta -->
+  <meta name="theme-color" content="#1B2A7A">
+  <title>Chacra Clara</title>
+  <meta name="description" content="Chequeo gratuito para productores de palta y maíz de Huari. Responda unas preguntas y reciba un plan con 3 acciones. No pide su nombre.">
+  <!-- Ícono de la pestaña y del acceso directo en la pantalla del celular -->
+  <link rel="icon" href="icono-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <!-- Permite "Agregar a la pantalla de inicio" con nombre e ícono propios -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <!--
+    Vista previa al compartir el enlace por WhatsApp (título, texto e imagen).
+    Las direcciones deben ser COMPLETAS (con https://). Si se cambia el nombre
+    del repositorio en GitHub, cambie aquí "chacra-clara" por el nombre nuevo,
+    igual que en reglas.js (enlacePublico).
+  -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="Chacra Clara">
+  <meta property="og:title" content="Chacra Clara: ¿cómo está su chacra?">
+  <meta property="og:description" content="Chequeo gratuito para productores de palta y maíz de Huari. No pide su nombre.">
+  <meta property="og:url" content="https://luvilla09.github.io/chacra-clara/">
+  <meta property="og:image" content="https://luvilla09.github.io/chacra-clara/imagen-compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Chacra Clara, chequeo para productores de Huari">
+  <style>
+/* Chacra Clara (base: prototipo-diseno.html v4). Una sola interfaz:
+   celular de base; los @media (min-width) solo reacomodan para tablet y
+   laptop. Letra del celular, en rem; sin gap. Máx. 15 KB. */
+/* Verde, ámbar y rojo: solo veredictos */
+:root{--anil:#1B2A7A;--anil-claro:#E4E8FB;--blanco:#FFF;--negro:#000;--verde:#177A3B;--ambar:#F5B400;--rojo:#C62828;--gris:#E6E6E6;--fuente:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+/* Alto completo: "Siguiente" queda al pie */
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:var(--fuente);font-size:1.125rem;line-height:1.4;color:var(--negro);background:var(--blanco)}
+#app{flex:1;width:100%;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+svg{display:block}
+h1:focus{outline:none}
+/* Bandas de borde a borde; el contenido, aquí */
+.cont{width:100%;max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
+.aviso-prueba{background:var(--negro);color:var(--blanco);font-size:.875rem;line-height:1.3;padding:8px 0}
+.aviso-guardado{border-bottom:4px solid var(--negro);font-weight:700;padding:10px 0}
+.marca{font-weight:700;font-size:1.125rem}
+/* Cenefa (zigzag) y flecos; --hilo: color del dibujo */
+.cenefa,.flecos{--hilo:var(--anil)}
+.cenefa.clara,.flecos.claros{--hilo:var(--blanco)}
+.cenefa{height:12px;flex:none;background-color:var(--blanco);background-image:linear-gradient(135deg,var(--hilo) 25%,transparent 25%),linear-gradient(225deg,var(--hilo) 25%,transparent 25%),linear-gradient(315deg,var(--hilo) 25%,transparent 25%),linear-gradient(45deg,var(--hilo) 25%,transparent 25%);background-position:-6px 0,-6px 0,0 0,0 0;background-size:12px 12px}
+.cenefa.clara{background-color:var(--anil)}
+.flecos{height:16px;background-image:repeating-linear-gradient(90deg,var(--hilo) 0,var(--hilo) 2px,transparent 2px,transparent 7px)}
+.manta{list-style:none;margin:0;padding:0;border-left:4px solid var(--anil);border-right:4px solid var(--anil)}
+.franja{display:flex;flex-wrap:wrap;align-items:center;padding:5px 12px;min-height:36px;font-size:1rem;font-weight:700;line-height:1.15;border-top:2px solid var(--blanco)}
+.franja:first-child{border-top:0}
+.franja > * + *{margin-left:10px}
+.franja .tema{flex:1}
+/* Etiqueta: baja si no cabe */
+.franja .etiqueta{margin-left:auto !important;font-size:.9375rem;white-space:nowrap}
+.franja svg{width:20px;height:20px;flex:none}
+/* Veredicto: color, trama y alto */
+.v-verde{background-color:var(--verde);color:var(--blanco)}
+.v-amarillo{background-color:var(--ambar);color:var(--negro);background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.13) 0,rgba(0,0,0,.13) 3px,transparent 3px,transparent 10px)}
+.v-rojo{background-color:var(--rojo);color:var(--blanco);background-image:radial-gradient(rgba(255,255,255,.22) 1.6px,transparent 2px);background-size:10px 10px}
+.v-sin_dato{background-color:var(--gris);color:var(--negro)}
+.franja.v-amarillo{min-height:44px}
+.franja.v-rojo{min-height:54px;font-size:1.0625rem}
+/* >14 franjas: más bajas */
+.manta.densa .franja{min-height:30px}
+.manta.densa .franja.v-amarillo{min-height:36px}
+.manta.densa .franja.v-rojo{min-height:44px}
+.boton{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:12px 20px;border:0;border-radius:4px;font:inherit;font-size:1.25rem;font-weight:700;text-decoration:none;text-align:center;background:var(--anil);color:var(--blanco);cursor:pointer}
+.boton svg{width:22px;height:22px;flex:none;margin-right:10px}
+.boton.sobre-anil{background:var(--blanco);color:var(--anil)}
+.boton.linea{background:var(--blanco);color:var(--anil);border:2px solid var(--anil)}
+.boton.linea-clara{background:transparent;color:var(--blanco);border:2px solid var(--blanco)}
+.boton:focus-visible,.atras:focus-visible,select:focus-visible,input[type=text]:focus-visible,.oculto:focus-visible + .opcion,.oculto:focus-visible + .ficha{outline:4px solid var(--negro);outline-offset:3px}
+.portada .boton:focus-visible,.codigo .boton:focus-visible{outline-color:var(--blanco)}
+/* 1. PORTADA */
+body.pantalla-portada{background:var(--anil)}
+.portada{flex:1;color:var(--blanco);overflow:hidden}
+.portada-cont{padding-top:18px}
+.portada h1{font-size:3.125rem;line-height:.98;font-weight:900;letter-spacing:-.03em;margin-top:26px}
+.portada .bajada{font-size:1.1875rem;line-height:1.35;margin-top:16px;max-width:24em}
+/* Botón antes que la manta: visible en 360x640 */
+.portada .pie{margin-top:24px}
+.portada .pie > p:first-child{margin-bottom:12px}
+.portada .pie .boton + .boton{margin-top:12px}
+.portada .datos{font-size:1rem;line-height:1.4;margin-top:14px;max-width:26em}
+/* Manta tendida: inclinada, sale por los bordes */
+.tendida{margin:44px -54px 38px;transform:rotate(-5deg)}
+.tendida .manta{border-color:var(--blanco)}
+.tendida .franja{min-height:30px;padding:3px 66px;font-size:.9375rem}
+.tendida .franja.v-amarillo{min-height:36px}
+.tendida .franja.v-rojo{min-height:44px;font-size:.9375rem}
+/* 2 y 3. PREGUNTAS */
+.barra{background:var(--anil);color:var(--blanco);padding:14px 0}
+.barra-cont{display:flex;justify-content:space-between;align-items:baseline}
+.barra .avance{font-size:.9375rem;margin-left:12px;text-align:right}
+.tejido{display:flex;padding-top:14px}
+.tejido i{flex:1;height:12px;background:var(--gris)}
+.tejido i + i{margin-left:3px}
+.tejido i.hecho{background:var(--anil)}
+.tejido i.actual{background-color:var(--anil-claro);background-image:repeating-linear-gradient(45deg,var(--anil) 0,var(--anil) 2px,transparent 2px,transparent 5px)}
+.cuerpo{flex:1;display:flex;flex-direction:column;padding-top:22px;padding-bottom:22px}
+.respuestas{flex:1;display:flex;flex-direction:column;margin-top:22px}
+.rubro{display:inline-flex;align-items:center;font-size:1rem;font-weight:700;color:var(--anil);margin-bottom:8px}
+.rubro svg{width:26px;height:26px;margin-right:8px}
+.pregunta{font-size:1.9375rem;line-height:1.1;font-weight:900;letter-spacing:-.02em}
+.ayuda{font-size:1.0625rem;margin-top:12px;max-width:28em}
+.nota-campo{display:block;font-size:1rem;font-weight:400;letter-spacing:0;margin-top:6px}
+.etiqueta-extra{display:block;font-size:1rem;font-weight:700;margin:16px 0 6px}
+/* Campo real oculto (teclado) */
+.oculto{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+fieldset{border:0;margin:0;padding:0;min-width:0;position:relative}
+.fichas{display:flex}
+.fichas label ~ label{margin-left:8px}
+.ficha{flex:1;min-width:0;border:2px solid var(--negro);border-radius:4px;background:var(--blanco);padding:16px 6px 12px;text-align:center;font-size:1.125rem;font-weight:700;cursor:pointer}
+.ficha svg{width:64px;height:64px;margin:0 auto 10px;color:var(--anil)}
+.ficha .marca-ok{width:22px;height:22px;margin:6px auto 0;visibility:hidden}
+.ficha.elegida{background:var(--anil);border-color:var(--anil);color:var(--blanco)}
+.ficha.elegida svg{color:var(--blanco)}
+.ficha.elegida .marca-ok{visibility:visible}
+.opciones{display:flex;flex-direction:column}
+.opciones label ~ label{margin-top:12px}
+.opcion{display:flex;align-items:center;text-align:left;min-height:68px;padding:12px 16px;border:2px solid var(--negro);border-radius:4px;background:var(--blanco);font-size:1.1875rem;font-weight:700;line-height:1.2;color:var(--negro);cursor:pointer}
+.opcion span{flex:1}
+.opcion svg{width:26px;height:26px;flex:none;margin-left:12px;visibility:hidden}
+.opcion.elegida{background:var(--anil);border-color:var(--anil);color:var(--blanco)}
+.opcion.elegida svg{visibility:visible}
+select,input[type=text]{width:100%;min-height:68px;padding:12px 16px;border:2px solid var(--negro);border-radius:4px;background:var(--blanco);font:inherit;font-size:1.1875rem;font-weight:700;color:var(--negro)}
+/* Error en añil: el rojo es veredicto */
+.error{margin-top:16px;padding-left:12px;border-left:4px solid var(--anil);font-weight:700}
+.acciones-pie{margin-top:auto;padding-top:16px;display:flex;align-items:center}
+.atras{font:inherit;font-size:1.125rem;font-weight:700;color:var(--anil);background:none;border:0;padding:18px 8px;text-decoration:underline;cursor:pointer}
+.acciones-pie .boton{flex:1;margin-left:12px}
+/* 4. PLAN */
+.plan-cab{background:var(--anil);color:var(--blanco);padding:18px 0 22px}
+.plan-cab .fila{display:flex;justify-content:space-between;align-items:baseline;font-size:.9375rem}
+.plan-cab .fila > * + *{margin-left:12px;text-align:right}
+.plan-cab h1{font-size:2.25rem;line-height:1.02;font-weight:900;letter-spacing:-.025em;margin-top:18px;max-width:14em}
+.plan-cab p{font-size:1.125rem;margin-top:10px}
+.bloque{padding-top:22px}
+.bloque h2{font-size:1.5rem;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.manta-marco{margin-top:14px}
+.pasos{list-style:none;margin:16px 0 0;padding:0}
+.paso{display:flex;padding:16px 0 18px;border-top:2px solid var(--negro)}
+.paso:last-child{border-bottom:2px solid var(--negro)}
+.paso .num{font-size:2.875rem;line-height:.9;font-weight:900;color:var(--anil);width:30px;flex:none;margin-right:14px}
+.chip{border-radius:2px;font-weight:700;background-image:none}
+.paso .chip{display:inline-flex;align-items:center;padding:3px 10px 3px 8px;font-size:.9375rem}
+.paso .chip svg{width:16px;height:16px;flex:none;margin-right:6px}
+.paso h3{font-size:1.25rem;line-height:1.2;font-weight:700;margin-top:8px;max-width:26em}
+.paso .senal{margin-top:10px;background:var(--anil-claro);padding:10px 12px;font-size:1.0625rem;line-height:1.3;border-left:4px solid var(--anil);max-width:30em}
+.paso .senal b{display:block;font-size:.9375rem;color:var(--anil)}
+.paso .derivar{margin-top:10px;padding-left:12px;border-left:4px solid var(--negro);font-size:1.0625rem;font-weight:700;max-width:30em}
+.todo-verde{margin-top:16px;padding:14px 16px;border:2px solid var(--negro);border-left:12px solid var(--verde);font-weight:700}
+.sin-acciones{margin-top:16px}
+.codigo{margin-top:22px;background:var(--anil);color:var(--blanco);padding:18px 0 20px}
+.codigo .rotulo,.codigo .explica{font-size:1rem}
+.codigo .valor{font-size:2.5rem;line-height:1.05;font-weight:900;letter-spacing:.04em;margin-top:2px}
+.codigo .explica{margin-top:6px;max-width:30em}
+.codigo .invita{font-size:1.375rem;line-height:1.2;font-weight:900;max-width:16em}
+.codigo .boton{margin-top:14px}
+.cierre{padding-top:16px;padding-bottom:26px}
+.cierre p{font-size:1.0625rem;margin-top:14px}
+.cierre p + .boton{margin-top:14px}
+/* Línea al pie del plan: letra pequeña, gris oscuro (contraste 9.7:1) */
+.pie-consulta{padding-bottom:28px}
+.pie-consulta p{font-size:.9375rem;color:#444;border-top:1px solid var(--gris);padding-top:12px}
+/* 5. COMPARACIÓN */
+.comp{display:flex;flex-direction:column;padding-top:22px;padding-bottom:26px}
+.contador{font-size:1rem;font-weight:700;color:var(--anil)}
+.resumen{font-size:2.375rem;line-height:1.02;font-weight:900;letter-spacing:-.025em;margin-top:8px}
+.dos-mantas{display:flex;margin-top:20px}
+.dos-mantas > div{flex:1;min-width:0}
+.dos-mantas > div + div{margin-left:14px}
+.dos-mantas .fecha{font-size:.9375rem;font-weight:700;margin-bottom:6px}
+.mini .franja,.mini .franja.v-amarillo,.mini .franja.v-rojo{min-height:15px;padding:0}
+.comp-lista h2{font-size:1.25rem;font-weight:700;margin-top:22px}
+.cambios{list-style:none;margin:10px 0 0;padding:0}
+.cambios li{padding:12px 0;border-top:2px solid var(--negro);font-size:1.125rem;line-height:1.5}
+.cambios li:last-child{border-bottom:2px solid var(--negro)}
+.cambios b{font-size:1.1875rem}
+.cambios .chip{display:inline-block;padding:1px 8px;font-size:.9375rem}
+.comp-lista .nada{margin-top:8px}
+.comp-lista .boton{margin-top:22px}
+/* TABLET (700 px): misma columna, más aire */
+@media (min-width:700px){.cont{max-width:680px;padding-left:32px;padding-right:32px}
+.portada-cont{padding-top:28px}
+.portada h1{font-size:4rem;margin-top:40px}
+.portada .bajada{font-size:1.3125rem}
+.portada .boton,.codigo .boton,.cierre .boton,.comp-lista .boton{max-width:380px}
+.tendida{margin:56px -130px 52px}
+.tendida .franja{padding-left:150px;min-height:36px;font-size:1.0625rem}
+.tendida .franja.v-amarillo{min-height:42px}
+.tendida .franja.v-rojo{min-height:52px;font-size:1.0625rem}
+.cuerpo{padding-top:36px;padding-bottom:36px}
+.pregunta{font-size:2.375rem}
+.fichas{max-width:520px}
+.fichas label ~ label{margin-left:12px}
+.ficha{font-size:1.25rem;padding:18px 10px 14px}
+.ficha svg{width:92px;height:92px}
+.acciones-pie{margin-top:28px}
+.plan-cab{padding:24px 0 30px}
+.plan-cab h1{font-size:2.875rem}
+.resumen{font-size:3rem}
+}
+/* LAPTOP (1000 px): dos columnas, texto a la izquierda */
+@media (min-width:1000px){.cont{max-width:1040px;padding-left:40px;padding-right:40px}
+.portada-cont{display:flex;align-items:center;min-height:600px;padding-top:48px;padding-bottom:48px}
+.portada-texto{width:45%;flex:none}
+.portada h1{font-size:4.75rem;margin-top:44px}
+.portada .bajada{font-size:1.375rem}
+/* La manta se sale por el borde derecho */
+.tendida{flex:1;margin:0 calc(520px - 50vw - 90px) 0 64px}
+.tendida .franja{padding-left:40px;min-height:46px;font-size:1.25rem}
+.tendida .franja.v-amarillo{min-height:54px}
+.tendida .franja.v-rojo{min-height:66px;font-size:1.25rem}
+.barra{padding:18px 0}
+.cuerpo{flex-direction:row;align-items:flex-start;padding-top:56px;padding-bottom:56px}
+.enunciado{width:46%;flex:none;padding-right:64px}
+.respuestas{margin-top:0}
+.pregunta{font-size:2.875rem}
+.ayuda{font-size:1.1875rem}
+.fichas{max-width:none}
+/* Plan: la manta queda fija a la izquierda */
+.plan-cab{padding:28px 0 40px}
+.plan-cab h1{font-size:3.5rem;margin-top:28px}
+.plan-cab p{font-size:1.3125rem}
+.plan-cols{display:flex;align-items:flex-start;padding-top:14px}
+.col-manta{width:420px;flex:none;position:sticky;top:16px}
+.col-pasos{flex:1;margin-left:64px}
+.codigo{margin-top:44px;padding:28px 0}
+.codigo-cont{display:flex;align-items:center;justify-content:space-between}
+.codigo-cont > div{margin-right:28px}
+.codigo .valor{font-size:3.25rem}
+.codigo .boton{margin-top:0;width:380px;flex:none}
+.cierre{display:flex;flex-wrap:wrap;align-items:center;padding-top:24px;padding-bottom:40px}
+.cierre .boton{width:380px;flex:none}
+.cierre p{margin:0 0 0 28px;width:calc(100% - 408px)}
+.cierre p + .boton{margin-top:16px}
+/* Comparación: mantas a la derecha */
+.comp{display:block;padding-top:48px;padding-bottom:56px;overflow:hidden}
+.comp-cab,.comp-lista{float:left;clear:left;width:50%}
+.dos-mantas{float:right;width:42%;margin-top:8px}
+.resumen{font-size:3.5rem}
+.mini .franja,.mini .franja.v-amarillo,.mini .franja.v-rojo{min-height:22px}
+}
+/* Con ratón (no en pantallas táctiles) */
+@media (hover:hover){.opcion:hover,.ficha:hover{background:var(--anil-claro)}
+.opcion.elegida:hover,.ficha.elegida:hover{background:var(--anil)}
+.boton:hover{background:#121E5C}
+.boton.sobre-anil:hover,.boton.linea:hover{background:var(--anil-claro)}
+}
+/* Único movimiento; retrasos desde app.js */
+@media (prefers-reduced-motion:no-preference){.tejer .franja{animation:tejer .32s ease-out both;transform-origin:left center}
+@keyframes tejer{from{transform:scaleX(0)}
+ to{transform:scaleX(1)}
+}
+}
+/* Impresión: el plan en una hoja, letra base más chica */
+@media print{@page{margin:8mm}
+html{font-size:68.75%}
+body{min-height:0}
+.no-imprimir,.aviso-guardado{display:none !important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tejer .franja{animation:none}
+.cont{max-width:none}
+.plan-cols{display:flex;align-items:flex-start}
+.col-manta{width:45%;flex:none}
+.col-pasos{flex:1;margin-left:24px}
+.franja,.manta.densa .franja,.franja.v-amarillo,.franja.v-rojo{min-height:0}
+}
+</style>
+</head>
+<body>
+  <!--
+    Íconos propios en SVG (copiados del prototipo de diseño). Se definen una
+    vez aquí y se reutilizan con <use href="#icono-...">: no hay imágenes.
+    Cada veredicto tiene una forma distinta, para no depender solo del color:
+      Bien = círculo con visto, Por mejorar = triángulo, Urgente = octágono.
+    "Sin dato" no lleva ícono (igual que en el prototipo).
+  -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icono-verde" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icono-amarillo" viewBox="0 0 24 24"><path d="M12 3L22 20H2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="currentColor"/></symbol>
+    <!-- El signo de adentro va en rojo con style="" (los atributos sueltos no aceptan var()) -->
+    <symbol id="icono-rojo" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="currentColor"/><path d="M12 6.5v7" style="stroke:var(--rojo)" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.6" style="fill:var(--rojo)"/></symbol>
+    <!-- Visto de la respuesta elegida -->
+    <symbol id="icono-check" viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icono-compartir" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M6 12l12-7M6 12l12 7" stroke="currentColor" stroke-width="2"/></symbol>
+    <!-- Pictogramas de cultivo. El id termina en el cultivo de reglas.js ("palta", "maiz") -->
+    <symbol id="icono-palta" viewBox="0 0 96 96"><path d="M48 8c-10 0-17 9-20 22-2 9-8 16-8 29 0 17 12 29 28 29s28-12 28-29c0-13-6-20-8-29C65 17 58 8 48 8z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="60" r="13" fill="currentColor"/></symbol>
+    <symbol id="icono-maiz" viewBox="0 0 96 96"><path d="M48 6c-10 0-16 13-16 32s6 32 16 32 16-13 16-32S58 6 48 6z" fill="none" stroke="currentColor" stroke-width="5"/><g fill="currentColor"><circle cx="42" cy="20" r="3.4"/><circle cx="54" cy="20" r="3.4"/><circle cx="40" cy="32" r="3.4"/><circle cx="48" cy="29" r="3.4"/><circle cx="56" cy="32" r="3.4"/><circle cx="40" cy="44" r="3.4"/><circle cx="48" cy="41" r="3.4"/><circle cx="56" cy="44" r="3.4"/><circle cx="48" cy="53" r="3.4"/></g><path d="M48 90C30 88 16 72 18 46c14 4 26 20 30 44zM48 90c18-2 32-18 30-44-14 4-26 20-30 44z" fill="currentColor"/></symbol>
+    <!-- "Otro": un brote con dos hojas -->
+    <symbol id="icono-otro" viewBox="0 0 96 96"><path d="M48 90V46" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M48 54C48 36 36 24 14 24c0 20 12 32 34 30z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M48 46C48 28 60 14 82 14c0 20-12 34-34 32z" fill="currentColor"/></symbol>
+  </svg>
+
+  <!-- Franja del aviso de versión de prueba. app.js la llena si REGLAS.validado es false.
+       La franja va de borde a borde; el texto, dentro del contenedor (.cont),
+       alineado con el resto del contenido en tablet y laptop. -->
+  <div id="aviso-prueba" class="aviso-prueba" role="note" hidden><div class="cont"></div></div>
+
+  <!-- Aviso si el celular no deja guardar (localStorage bloqueado o lleno) -->
+  <div id="aviso-guardado" class="aviso-guardado" role="alert" hidden><div class="cont"></div></div>
+
+  <!-- Aquí app.js dibuja una pantalla a la vez -->
+  <main id="app"></main>
+
+  <!-- Primero el contenido (reglas.js) y después el programa (app.js), que lo usa -->
+  <script>
+// Chacra Clara - contenido del chequeo
+// ------------------------------------------------------------------
+// Este archivo contiene TODO el contenido: preguntas, opciones, colores
+// del semáforo, acciones urgentes y señales de avance.
+// La página (app.js) solo lee este archivo; para cambiar una regla se
+// edita aquí y no se toca el programa.
+//
+// ESTADO: BORRADOR. Ninguna regla ha sido revisada por un ingeniero
+// agrónomo. Mientras "validado" sea false, NO debe difundirse entre
+// productores. El aviso de versión de prueba (avisoPrueba) se muestra
+// solo si "mostrarAviso" es true.
+//
+// Cada pregunta tiene:
+//   id         identificador único (no cambiar una vez publicado)
+//   cultivo    "palta", "maiz", "otro" o "todos". También una lista,
+//              por ejemplo ["maiz", "otro"], si vale para varios.
+//              Regla: cada pregunta se hace UNA sola vez. Lo que sirve
+//              a todos va como "todos"; lo propio de un cultivo solo
+//              aparece si el productor lo marcó.
+//   tema       nombre corto que aparece en el semáforo
+//   texto      la pregunta, en lenguaje sencillo y de "usted"
+//   ayuda      explicación opcional debajo de la pregunta
+//   opciones   lista de respuestas; c = verde | amarillo | rojo | sin_dato
+//   prioridad  1 es lo más urgente. Se usa para elegir las 3 acciones.
+//   accion     qué hacer si sale amarillo o rojo
+//   accionExtra  (opcional) frase que se agrega a la acción según el
+//              cultivo marcado: { palta: "...", maiz: "..." }
+//   senal30    qué debería notar a los 30 días si lo hace
+//   derivar    true = además de la acción, enviar al técnico
+//   validar    true = el agrónomo todavía no revisó esta regla
+//   fuente     de dónde salió la regla
+// ------------------------------------------------------------------
+
+window.REGLAS = {
+  version: "0.2-borrador",
+  validado: false,
+  mostrarAviso: false,
+  // Códigos de invitación. Con false (por ahora) la página no pregunta
+  // "Código de quien lo invitó", no muestra "Su código" en el plan y el
+  // mensaje de WhatsApp va sin código. Para volver a activarlos: true.
+  usarCodigos: false,
+  zona: "Provincia de Huari, Áncash",
+  avisoPrueba:
+    "Versión de prueba. Las recomendaciones todavía no han sido revisadas por un ingeniero agrónomo.",
+  contactoTecnico: "Agencia Agraria de Huari",
+
+  etiquetas: {
+    verde: "Bien",
+    amarillo: "Por mejorar",
+    rojo: "Urgente",
+    sin_dato: "Sin dato"
+  },
+
+  // ---------------- Datos de la chacra (no dan puntaje) ----------------
+  datos: [
+    {
+      id: "consentimiento",
+      tipo: "casilla",
+      // Es opcional: sin marcarla igual se ve el plan, pero no se guarda
+      // nada en el celular (ni el avance ni el chequeo para comparar).
+      texto:
+        "Guardar mis respuestas solo en este celular, sin mi nombre, para continuar después y comparar en 30 días.",
+      ayuda:
+        "Si no la marca, igual recibe su plan, pero no se guarda nada.",
+      obligatorio: false
+    },
+    {
+      id: "distrito",
+      tipo: "lista",
+      texto: "¿En qué distrito está su chacra?",
+      opciones: [
+        "Huari", "Anra", "Cajay", "Chavín de Huántar", "Huacachi", "Huacchis",
+        "Huachis", "Huántar", "Masin", "Paucas", "Ponto", "Rahuapampa",
+        "Rapayán", "San Marcos", "San Pedro de Chaná", "Uco", "Otro"
+      ]
+    },
+    {
+      id: "cultivos",
+      tipo: "varias",
+      texto: "¿Qué cultiva?",
+      ayuda: "Puede marcar más de uno.",
+      opciones: ["Palta", "Maíz", "Otro"],
+      obligatorio: true
+    },
+    {
+      // Solo aparece si marcó "Otro". El productor escribe el nombre. Cuando
+      // llena un recuadro aparece otro debajo, por si tiene más cultivos.
+      id: "cultivo_otro",
+      tipo: "textos",
+      cultivo: "otro",
+      texto: "¿Qué otro cultivo tiene?",
+      ayuda: "Escriba el nombre, por ejemplo: papa, habas o alfalfa. Para estos cultivos el chequeo es general.",
+      etiquetaExtra: "¿Tiene algún otro más? (puede dejarlo en blanco)",
+      cantidad: 5,
+      maximo: 40,
+      obligatorio: true
+    },
+    {
+      id: "edad_paltos",
+      tipo: "lista",
+      cultivo: "palta",
+      texto: "¿Qué edad tiene la mayoría de sus paltos?",
+      opciones: ["Menos de 1 año", "De 1 a 3 años", "De 4 a 6 años", "Más de 6 años"]
+    },
+    {
+      id: "ya_produce",
+      tipo: "lista",
+      cultivo: "palta",
+      texto: "¿Sus paltos ya dieron cosecha?",
+      opciones: ["Todavía no", "Un poco", "Sí, cosecha regular"]
+    },
+    {
+      id: "codigo_invitacion",
+      tipo: "texto",
+      texto: "Código de quien lo invitó (si tiene)",
+      obligatorio: false
+    }
+  ],
+
+  // ---------------- Pruebas caseras ----------------
+  pruebas: [
+    {
+      id: "p_drenaje",
+      cultivo: "todos",
+      tema: "Drenaje del suelo",
+      texto:
+        "Prueba del hoyo: ¿cuánto tardó en vaciarse el agua la segunda vez que lo llenó?",
+      ayuda:
+        "Cave un hoyo de unos 30 cm de ancho y 30 cm de hondo en su chacra (si tiene paltos, cerca de ellos). Llénelo de agua y deje que se vacíe. Vuelva a llenarlo y mida el tiempo.",
+      opciones: [
+        { t: "Menos de 4 horas", c: "verde" },
+        { t: "Entre 4 y 24 horas", c: "amarillo" },
+        { t: "Más de 24 horas, o no se vació", c: "rojo" },
+        { t: "No hice la prueba", c: "sin_dato" }
+      ],
+      prioridad: 1,
+      accion:
+        "No riegue mientras llueva y abra una zanja para que el agua no se quede empozada junto a las plantas.",
+      senal30: "Ya no queda agua empozada después de una lluvia.",
+      validar: true,
+      fuente:
+        "El palto requiere buen drenaje (ficha de condiciones agroclimáticas del palto). Para maíz y otros cultivos, y los tiempos del hoyo: por validar."
+    },
+    {
+      id: "p_textura",
+      cultivo: "todos",
+      tema: "Textura del suelo",
+      texto: "Prueba del frasco: ¿cómo quedaron las capas de tierra?",
+      ayuda:
+        "Llene un frasco transparente hasta un tercio con tierra, complete con agua, agite fuerte y déjelo quieto. Mire las capas al día siguiente.",
+      opciones: [
+        { t: "Capas parejas: arena abajo, limo al medio y algo de arcilla arriba", c: "verde" },
+        { t: "Casi todo es arena", c: "amarillo" },
+        { t: "Casi todo es arcilla y el agua sigue turbia", c: "rojo" },
+        { t: "No hice la prueba", c: "sin_dato" }
+      ],
+      prioridad: 6,
+      accion:
+        "Agregue materia orgánica (guano de corral bien descompuesto o compost) para mejorar la tierra. Si es muy arcillosa, cuide más el drenaje.",
+      senal30: "La tierra se desmenuza mejor y no forma costra dura al secarse.",
+      validar: true,
+      fuente: "Prueba de sedimentación (Soil Science Society of America). Interpretación: por validar."
+    },
+    {
+      id: "p_ph",
+      cultivo: "palta",
+      tema: "Acidez del suelo (pH)",
+      texto: "¿Qué número marcó la tira de pH?",
+      ayuda:
+        "Mezcle una cucharada de tierra con agua limpia, espere unos minutos, moje la tira y compare el color con la tabla del envase.",
+      opciones: [
+        { t: "Entre 5.5 y 7.0", c: "verde" },
+        { t: "Entre 5.0 y 5.4, o entre 7.1 y 7.5", c: "amarillo" },
+        { t: "Menos de 5.0 o más de 7.5", c: "rojo" },
+        { t: "No tengo tiras", c: "sin_dato" }
+      ],
+      prioridad: 5,
+      accion:
+        "No aplique cal ni otros productos por su cuenta. Lleve una muestra de tierra a análisis o consulte al técnico para corregir el pH.",
+      senal30: "Tiene el resultado de su análisis de suelo o ya habló con el técnico.",
+      derivar: true,
+      validar: true,
+      fuente:
+        "Ficha de condiciones agroclimáticas del palto (pH ideal de 5.5 a 7.0). Rangos amarillo y rojo: por validar."
+    },
+    {
+      id: "p_altitud",
+      cultivo: "palta",
+      tema: "Altitud de la chacra",
+      texto: "¿A qué altura está su chacra de paltos?",
+      ayuda: "Si no sabe, pregunte en su municipalidad o averigüe la altura de su centro poblado.",
+      opciones: [
+        { t: "Menos de 2500 metros", c: "verde" },
+        { t: "Entre 2500 y 2800 metros", c: "amarillo" },
+        { t: "Más de 2800 metros", c: "rojo" },
+        { t: "No sé", c: "sin_dato" }
+      ],
+      prioridad: 4,
+      accion:
+        "Antes de plantar más paltos, consulte al técnico si su zona es adecuada y qué variedad conviene. Proteja las plantas jóvenes de las heladas.",
+      senal30: "Ya consultó al técnico sobre la variedad y el lugar.",
+      derivar: true,
+      validar: true,
+      fuente:
+        "Tesis UNJFSC 2024 (Chavín de Huántar): plantaciones entre 2946 y 3263 m están fuera del rango recomendado. Límites exactos: por validar."
+    }
+  ],
+
+  // ---------------- Preguntas de manejo ----------------
+  preguntas: [
+    // ---------- COMUNES ----------
+    // Se preguntan una sola vez, tenga el cultivo que tenga.
+    // "accionExtra" agrega una frase propia de cada cultivo que marcó.
+    {
+      id: "co_riego",
+      cultivo: "todos",
+      tema: "Decisión de riego",
+      texto: "¿Cómo decide cuándo regar?",
+      opciones: [
+        { t: "Reviso la tierra y riego solo si está seca", c: "verde" },
+        { t: "Riego cuando me toca el turno de agua", c: "amarillo" },
+        { t: "Riego siempre los mismos días, sin revisar", c: "rojo" }
+      ],
+      prioridad: 2,
+      accion:
+        "Antes de regar, escarbe un poco junto a las plantas. Si la tierra está húmeda a un jeme de hondo, no riegue.",
+      accionExtra: {
+        palta: "En palta, suspenda el riego mientras esté lloviendo.",
+        maiz: "En maíz, que no le falte agua cuando echa flor y llena el grano."
+      },
+      senal30: "Riega solo cuando la tierra lo necesita.",
+      validar: true,
+      fuente: "SENASA, recomendaciones sobre la tristeza del palto (evitar exceso de riego). Maíz y otros cultivos: por validar."
+    },
+    {
+      id: "co_abono",
+      cultivo: "todos",
+      tema: "Abonamiento",
+      texto: "¿Abona sus cultivos?",
+      opciones: [
+        { t: "Sí, en cada campaña o al menos una vez al año", c: "verde" },
+        { t: "A veces, cuando sobra abono", c: "amarillo" },
+        { t: "Nunca", c: "rojo" }
+      ],
+      prioridad: 4,
+      accion:
+        "Junte guano de corral y déjelo descomponer bien antes de aplicarlo. Para fertilizantes, consulte la cantidad al técnico.",
+      accionExtra: {
+        palta: "En palta, póngalo alrededor del árbol, sin pegarlo al tronco.",
+        maiz: "En maíz, aplíquelo al momento del aporque."
+      },
+      senal30: "Tiene una ruma de guano descomponiéndose o ya lo aplicó.",
+      validar: true,
+      fuente: "Informe de cierre del proyecto C1729 de Cáritas Huari (productores que no abonaban); INIA, Manual de producción de maíz amiláceo."
+    },
+    {
+      id: "co_analisis",
+      cultivo: "todos",
+      tema: "Análisis de suelo",
+      texto: "¿Alguna vez hizo un análisis de suelo de su chacra?",
+      opciones: [
+        { t: "Sí, en los últimos 3 años", c: "verde" },
+        { t: "Sí, hace más tiempo", c: "amarillo" },
+        { t: "Nunca", c: "rojo" }
+      ],
+      prioridad: 6,
+      accion:
+        "Pregunte en la Agencia Agraria cómo y dónde hacer un análisis de suelo antes de comprar fertilizantes.",
+      senal30: "Sabe dónde se hace el análisis y cuánto cuesta.",
+      validar: true,
+      fuente: "Diagnóstico general: fertilización sin análisis de suelo."
+    },
+
+    // ---------- PALTA (solo si marcó palta) ----------
+    {
+      id: "pa_encharcamiento",
+      cultivo: "palta",
+      tema: "Agua empozada",
+      texto: "Después de regar o de una lluvia, ¿queda agua empozada junto al tronco?",
+      opciones: [
+        { t: "Nunca", c: "verde" },
+        { t: "A veces, pero se va el mismo día", c: "amarillo" },
+        { t: "Sí, se queda más de un día", c: "rojo" }
+      ],
+      prioridad: 1,
+      accion:
+        "Abra un camino para que el agua salga y no forme pozas junto al tronco. No riegue hasta que la tierra se oree.",
+      senal30: "No hay pozas junto a los troncos después de la lluvia.",
+      validar: true,
+      fuente: "SENASA, recomendaciones sobre la tristeza del palto (evitar exceso de riego)."
+    },
+    {
+      id: "pa_plantas_enfermas",
+      cultivo: "palta",
+      tema: "Plantas enfermas",
+      texto: "¿Tiene paltos con hojas caídas, amarillas o marchitas aunque tengan agua?",
+      opciones: [
+        { t: "Ninguno", c: "verde" },
+        { t: "Uno o dos", c: "amarillo" },
+        { t: "Varios", c: "rojo" }
+      ],
+      prioridad: 1,
+      accion:
+        "Marque esas plantas, no pase herramientas ni tierra de ellas a las sanas, y avise al técnico. No aplique productos sin indicación.",
+      senal30: "El problema no pasó a más plantas y el técnico ya las revisó.",
+      derivar: true,
+      validar: true,
+      fuente: "SENASA, recomendaciones sobre la tristeza del palto."
+    },
+    {
+      id: "pa_plantones",
+      cultivo: "palta",
+      tema: "Origen de los plantones",
+      texto: "¿De dónde vienen sus plantones de palta?",
+      opciones: [
+        { t: "De un vivero que da garantía o certificado", c: "verde" },
+        { t: "De un vivero o vecino, sin garantía", c: "amarillo" },
+        { t: "No sé, o los hice de pepa sin injertar", c: "rojo" }
+      ],
+      prioridad: 3,
+      accion:
+        "Cuando reponga o plante más, compre solo en un vivero que garantice plantas sanas e injertadas.",
+      senal30: "Ya sabe en qué vivero comprar y preguntó por la garantía sanitaria.",
+      validar: true,
+      fuente: "SENASA (usar plantones de zonas libres de la enfermedad)."
+    },
+    {
+      id: "pa_poda",
+      cultivo: "palta",
+      tema: "Poda de formación",
+      texto: "¿Ha podado sus paltos jóvenes para darles forma?",
+      opciones: [
+        { t: "Sí, y me enseñaron cómo hacerlo", c: "verde" },
+        { t: "Los podé, pero sin saber bien cómo", c: "amarillo" },
+        { t: "Nunca los he podado", c: "rojo" }
+      ],
+      prioridad: 4,
+      accion:
+        "Pida al técnico que le muestre la poda de formación (por ejemplo, en una jornada de campo) antes de podar.",
+      senal30: "Sus paltos jóvenes tienen brotes nuevos y la copa más ordenada.",
+      validar: true,
+      fuente: "Informe de cierre del proyecto C1729 de Cáritas Huari (deficiencias en poda)."
+    },
+    {
+      id: "pa_plato",
+      cultivo: "palta",
+      tema: "Limpieza junto al árbol",
+      texto: "¿Mantiene libre de maleza el contorno de cada palto?",
+      opciones: [
+        { t: "Sí, y lo cubro con hojas secas o rastrojo", c: "verde" },
+        { t: "Lo limpio de vez en cuando", c: "amarillo" },
+        { t: "No, la maleza crece junto al tronco", c: "rojo" }
+      ],
+      prioridad: 5,
+      accion:
+        "Deshierbe a mano alrededor de cada árbol, sin dañar las raíces, y cubra la tierra con hojas secas.",
+      senal30: "El contorno de sus paltos está limpio y cubierto.",
+      validar: true,
+      fuente: "Informe de cierre del proyecto C1729 de Cáritas Huari (deficiencias en limpieza)."
+    },
+
+    // ---------- MAÍZ (solo si marcó maíz) ----------
+    {
+      id: "ma_semilla",
+      cultivo: "maiz",
+      tema: "Semilla",
+      texto: "¿Qué semilla de maíz usa?",
+      opciones: [
+        { t: "Semilla certificada, o escogida de mis mejores mazorcas", c: "verde" },
+        { t: "Grano de mi cosecha, sin escoger", c: "amarillo" },
+        { t: "Grano comprado en el mercado", c: "rojo" }
+      ],
+      prioridad: 3,
+      accion:
+        "En la cosecha, separe las mejores mazorcas de las plantas más sanas y guárdelas aparte como semilla.",
+      senal30: "Ya sabe de qué plantas va a sacar su semilla.",
+      validar: true,
+      fuente: "INIA, Manual de producción de maíz amiláceo (el uso de semilla de calidad no supera el 1 %)."
+    },
+    {
+      id: "ma_distancia",
+      cultivo: "maiz",
+      tema: "Distancia de siembra",
+      texto: "¿Cómo define la distancia entre surcos y entre golpes?",
+      opciones: [
+        { t: "Mido siempre la misma distancia", c: "verde" },
+        { t: "Lo hago a ojo", c: "amarillo" },
+        { t: "Siembro muy junto o disparejo", c: "rojo" }
+      ],
+      prioridad: 4,
+      accion:
+        "Para la próxima siembra, pregunte al técnico la distancia recomendada para su tipo de maíz y use una vara para medir.",
+      senal30: "Tiene anotada la distancia recomendada para la próxima campaña.",
+      validar: true,
+      fuente: "INIA, Manual de producción de maíz amiláceo (densidades por tipo de maíz)."
+    },
+    {
+      id: "ma_deshierbo_aporque",
+      cultivo: "maiz",
+      tema: "Deshierbo y aporque",
+      texto: "¿Deshierba y aporca su maíz?",
+      opciones: [
+        { t: "Sí, las dos cosas y a tiempo", c: "verde" },
+        { t: "Solo una, o lo hago tarde", c: "amarillo" },
+        { t: "Ninguna", c: "rojo" }
+      ],
+      prioridad: 1,
+      accion: "Deshierbe y aporque su maíz esta semana.",
+      senal30: "Las plantas están más firmes y de un verde más parejo.",
+      validar: true,
+      fuente: "INIA, Manual de producción de maíz amiláceo."
+    },
+    {
+      id: "ma_raleo",
+      cultivo: "maiz",
+      tema: "Raleo de plantas",
+      texto: "Cuando el maíz ya nació, ¿saca las plantas que sobran en cada golpe?",
+      opciones: [
+        { t: "Sí, dejo las más fuertes", c: "verde" },
+        { t: "A veces", c: "amarillo" },
+        { t: "No, dejo todas las que salen", c: "rojo" }
+      ],
+      prioridad: 3,
+      accion:
+        "Si el maíz todavía es chico, saque las plantas débiles de cada golpe y deje las más fuertes. Pregunte al técnico cuántas dejar para su tipo de maíz.",
+      senal30: "Las plantas que quedaron están más gruesas y parejas.",
+      validar: true,
+      fuente: "Práctica general del cultivo (desahije): por validar con el Manual de producción de maíz amiláceo del INIA."
+    },
+    {
+      id: "ma_plagas",
+      cultivo: "maiz",
+      tema: "Plagas del cogollo",
+      texto: "¿Revisa el cogollo de sus plantas de maíz para ver si tienen gusanos?",
+      opciones: [
+        { t: "Sí, cada semana mientras la planta es chica", c: "verde" },
+        { t: "Solo cuando veo hojas comidas", c: "amarillo" },
+        { t: "No reviso", c: "rojo" }
+      ],
+      prioridad: 2,
+      accion:
+        "Revise el cogollo de unas 20 plantas una vez por semana. Si encuentra gusanos en varias, avise al técnico. No aplique productos sin indicación.",
+      senal30: "Sabe si su maíz tiene gusano y en cuántas plantas.",
+      validar: true,
+      fuente: "Práctica general de vigilancia de plagas (gusano cogollero): por validar."
+    },
+    {
+      id: "ma_poscosecha",
+      cultivo: "maiz",
+      tema: "Secado y guardado",
+      texto: "¿Cómo seca y guarda su maíz después de la cosecha?",
+      opciones: [
+        { t: "Lo seco bien y lo guardo en un lugar seco y ventilado, sin tocar el suelo", c: "verde" },
+        { t: "Lo seco, pero lo guardo en el suelo o en costales cerrados", c: "amarillo" },
+        { t: "Lo guardo sin secar bien, o se me pica o enmohece", c: "rojo" }
+      ],
+      prioridad: 6,
+      accion:
+        "Para la próxima cosecha, prepare un lugar seco y ventilado y una tarima para que el maíz no toque el suelo.",
+      senal30: "Ya tiene listo el lugar donde va a secar y guardar.",
+      validar: true,
+      fuente: "Práctica general de poscosecha: por validar."
+    },
+
+    // ---------- OTROS CULTIVOS (solo si marcó "Otro") ----------
+    // No hay recomendaciones propias de cada planta: reciben las preguntas
+    // comunes de arriba y estas dos generales.
+    {
+      id: "ot_maleza",
+      cultivo: "otro",
+      tema: "Maleza",
+      texto: "¿Mantiene libres de maleza sus otros cultivos?",
+      opciones: [
+        { t: "Sí, deshierbo a tiempo", c: "verde" },
+        { t: "A veces, o lo hago tarde", c: "amarillo" },
+        { t: "No, la maleza crece junto con el cultivo", c: "rojo" }
+      ],
+      prioridad: 3,
+      accion: "Deshierbe esta semana, antes de que la maleza eche semilla.",
+      senal30: "El cultivo está limpio y la maleza no volvió a cubrirlo.",
+      validar: true,
+      fuente: "Práctica general de manejo de cultivos: por validar."
+    },
+    {
+      // Vale para maíz y para otros cultivos; al palto no se le pregunta
+      // porque es una planta de muchos años.
+      id: "co_rotacion",
+      cultivo: ["maiz", "otro"],
+      tema: "Rotación de cultivos",
+      texto: "¿Cambia de cultivo en sus terrenos de un año a otro?",
+      opciones: [
+        { t: "Sí, voy cambiando (por ejemplo, con habas o arveja)", c: "verde" },
+        { t: "A veces", c: "amarillo" },
+        { t: "No, siempre siembro lo mismo", c: "rojo" },
+        { t: "Es un cultivo de varios años (frutal o alfalfa)", c: "sin_dato" }
+      ],
+      prioridad: 6,
+      accion:
+        "Para la próxima campaña, planifique sembrar una leguminosa (habas o arveja) en parte del terreno.",
+      senal30: "Ya decidió en qué parte del terreno va a rotar.",
+      validar: true,
+      fuente: "Práctica general de manejo de suelos: por validar para la zona."
+    }
+  ],
+
+  // ---------------- Motivación (no da puntaje; sirve para medir impacto) ----------------
+  motivacion: [
+    {
+      id: "mo_seguir",
+      cultivo: "palta",
+      texto: "¿Piensa seguir cuidando sus paltos el próximo año?",
+      opciones: ["Sí, seguro", "No estoy seguro", "Probablemente no"]
+    },
+    {
+      id: "mo_sabe",
+      cultivo: "todos",
+      texto: "¿Siente que sabe qué hacer en su chacra este mes?",
+      opciones: ["Sí", "Más o menos", "No"]
+    }
+  ],
+
+  // ---------------- Cómo se arma el plan ----------------
+  plan: {
+    maxAcciones: 3,
+    // Si marcó más de un cultivo, el plan incluye al menos una acción de
+    // cada uno (y una de los temas comunes) antes de repetir cultivo.
+    repartirPorCultivo: true,
+    // Orden: primero los rojos, luego los amarillos; dentro de cada color,
+    // por prioridad (1 primero). Los "sin_dato" no generan acción.
+    mensajeTodoVerde:
+      "Su chacra está bien encaminada. Repita este chequeo en 30 días para confirmar.",
+    mensajeDerivar:
+      "Este punto necesita la revisión de un técnico. Acérquese a la Agencia Agraria de Huari.",
+    recordatorio: "Repita este chequeo en 30 días y compare sus colores.",
+    // Línea al pie del plan, en letra pequeña. Recuerda que el plan es una
+    // orientación general y a quién consultar.
+    pieConsulta:
+      "Esta es una orientación general. Ante cualquier duda, consulte al técnico de la Agencia Agraria de Huari.",
+    textoCompartir:
+      "Hice el chequeo de mi chacra de palta y maíz. Te paso el enlace para que hagas el tuyo. Mi código es ",
+    // Mensaje que se usa mientras "usarCodigos" sea false.
+    textoCompartirSinCodigo:
+      "Hice el chequeo de mi chacra. Te paso el enlace para que hagas el tuyo:"
+  },
+
+  // ---------------- Textos de la pantalla ----------------
+  // Todos los textos de botones, títulos y avisos de la página.
+  // app.js no tiene ningún texto escrito: lo toma de aquí.
+  // Las marcas entre llaves, como {actual}, las reemplaza la página
+  // por el dato que corresponde. No las borre.
+  interfaz: {
+    tituloPagina: "Chacra Clara",
+    subtitulo: "Chequeo de chacra de palta y maíz",
+    tituloPortada: "¿Cómo está su chacra?",
+    inicioQueEs:
+      "Responda unas preguntas sobre su palta y su maíz, y reciba un plan hecho para su terreno.",
+    inicioDuracion: "Demora unos 20 minutos y no pide su nombre.",
+    inicioSinSenal: "Una vez abierta, funciona sin señal.",
+    inicioAyuda: "Si quiere, pida ayuda a un hijo o nieto.",
+    botonEmpezar: "Empezar el chequeo",
+    botonContinuar: "Continuar donde me quedé",
+    botonEmpezarDeNuevo: "Empezar de nuevo",
+    avisoContinuar: "Usted dejó un chequeo a la mitad.",
+    botonSiguiente: "Siguiente",
+    botonAtras: "Atrás",
+    botonVerPlan: "Ver mi plan",
+    avance: "Pregunta {actual} de {total}",
+    seccionDatos: "Datos de su chacra",
+    seccionPruebas: "Pruebas caseras",
+    seccionPreguntas: "Cómo maneja su chacra",
+    seccionMotivacion: "Para terminar",
+    opcionNoHice: "No hice la prueba",
+    elegirOpcion: "Elija una opción",
+    errorObligatorio: "Para seguir, necesita responder esta pregunta.",
+    opcional: "(puede dejarlo en blanco)",
+
+    tituloPlan: "Su plan",
+    fechaPlan: "Chequeo del {fecha}",
+    tituloSemaforo: "Cómo está su chacra",
+    tituloAcciones: "Lo más urgente este mes",
+    senal30: "En 30 días debería notar:",
+    sinAcciones: "No hay acciones urgentes por ahora.",
+    tituloCodigo: "Su código",
+    explicaCodigo: "Si invita a otro productor, pídale que escriba este código.",
+    // Se muestra en lugar de "Su código" mientras "usarCodigos" sea false.
+    tituloCompartir: "¿Conoce a otro productor? Pásele este chequeo.",
+    botonCompartir: "Compartir por WhatsApp",
+    botonGuardar: "Guardar o imprimir",
+    botonNuevoChequeo: "Hacer otro chequeo",
+    prefijoCodigo: "HUA",
+    // Dirección pública de la página (la que va en el mensaje de WhatsApp
+    // y en el código QR). Si se cambia el nombre del repositorio en
+    // GitHub, esta dirección cambia: actualícela aquí, en index.html
+    // (etiquetas og:) y vuelva a hacer el código QR.
+    enlacePublico: "https://luvilla09.github.io/chacra-clara/",
+
+    tituloComparacion: "Comparación con su chequeo anterior",
+    comparacionDesde: "Su chequeo anterior fue el {fecha}.",
+    mejoraron: "Mejoraron",
+    empeoraron: "Empeoraron",
+    sinCambio: "Siguen igual",
+    ninguno: "Ninguno",
+    cambioColor: "{tema}: antes {antes}, ahora {ahora}",
+    mismoColor: "{tema}: sigue {ahora}",
+
+    errorGuardado:
+      "Este celular no permite guardar. Puede seguir, pero si cierra la página se perderán sus respuestas."
+  }
+};
+</script>
+  <script>
+// ========================
+// Chacra Clara - programa de la página (versión 1)
+// ------------------------
+// Este archivo NO tiene textos visibles: todo lo que ve el productor
+// sale de reglas.js (window.REGLAS). Aquí solo está la lógica:
+//   1. Herramientas básicas y guardado en el celular
+//   2. Qué pasos (pantallas) tiene el chequeo
+//   3. Cómo se dibuja cada pantalla
+//   4. Cómo se arma el plan y la comparación
+//   5. Arranque de la página
+// ========================
+
+// Todo va dentro de una función que se ejecuta sola. Así nuestras
+// variables no se mezclan con las de otros archivos.
+(function () {
+  "use strict";
+
+  // Atajos para no escribir "window.REGLAS.interfaz" a cada rato.
+  var R = window.REGLAS;
+  var T = R.interfaz;
+
+  // Nombres de las "cajas" donde guardamos datos en el celular (localStorage).
+  // No son textos visibles; son como etiquetas de archivadores.
+  var CLAVES = {
+    progreso: "chacraClara.progreso",   // chequeo a medio hacer
+    historial: "chacraClara.historial", // chequeos terminados, con fecha
+    codigo: "chacraClara.codigoPropio", // código propio del productor
+    cola: "chacraClara.colaEnvio"       // envíos pendientes (para la versión 2)
+  };
+
+  // Estado del chequeo en curso: las respuestas y en qué pantalla estamos.
+  // Las respuestas se guardan por id de pregunta. En las preguntas con
+  // opciones se guarda el NÚMERO de la opción elegida (0, 1, 2...), no el
+  // color. Así, si alguien cambia un color en reglas.js, el resultado
+  // cambia sin tocar este archivo.
+  var estado = nuevoEstado();
+
+  function nuevoEstado() {
+    return { respuestas: {}, pasoId: null, inicio: new Date().toISOString() };
+  }
+
+  // ========================
+  // 1. HERRAMIENTAS BÁSICAS Y GUARDADO
+  // ========================
+
+  // Crea un elemento de la página de forma segura. Usamos textContent (y
+  // nunca innerHTML) para que ningún texto pueda colarse como código.
+  //   el("p", { class: "ayuda" }, "Hola")  ->  <p class="ayuda">Hola</p>
+  function el(etiqueta, atributos, hijos) {
+    var nodo = document.createElement(etiqueta);
+    var nombre;
+    for (nombre in atributos || {}) {
+      if (atributos[nombre] === false || atributos[nombre] == null) continue;
+      if (nombre === "texto") nodo.textContent = atributos[nombre];
+      else if (nombre.indexOf("on") === 0) nodo.addEventListener(nombre.slice(2), atributos[nombre]);
+      else nodo.setAttribute(nombre, atributos[nombre] === true ? "" : atributos[nombre]);
+    }
+    agregar(nodo, hijos);
+    return nodo;
+  }
+
+  // Agrega uno o varios hijos (elementos o textos) a un elemento.
+  function agregar(nodo, hijos) {
+    if (hijos == null) return;
+    if (!Array.isArray(hijos)) hijos = [hijos];
+    hijos.forEach(function (h) {
+      if (h == null || h === false) return;
+      nodo.appendChild(typeof h === "string" ? document.createTextNode(h) : h);
+    });
+  }
+
+  // Dibuja uno de los íconos SVG de index.html (#icono-<nombre>): un color
+  // de veredicto ("verde", "rojo"...), "check", "compartir", "palta"...
+  // Es decorativo (aria-hidden): al lado siempre va el texto.
+  // "sin_dato" no tiene ícono (así es el diseño): devuelve null.
+  function icono(nombre, clase) {
+    if (!document.getElementById("icono-" + nombre)) return null;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    if (clase) svg.setAttribute("class", clase);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var uso = document.createElementNS(ns, "use");
+    uso.setAttribute("href", "#icono-" + nombre);
+    // Navegadores antiguos de Android solo entienden xlink:href
+    uso.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#icono-" + nombre);
+    svg.appendChild(uso);
+    return svg;
+  }
+
+  // Reemplaza las marcas {nombre} de un texto de reglas.js por su valor.
+  //   rellenar("Pregunta {actual} de {total}", { actual: 2, total: 9 })
+  function rellenar(texto, datos) {
+    return String(texto).replace(/\{(\w+)\}/g, function (marca, clave) {
+      return datos.hasOwnProperty(clave) ? datos[clave] : marca;
+    });
+  }
+
+  // Igual que rellenar(), pero los valores pueden ser elementos (por
+  // ejemplo una ficha de color). Devuelve una lista de textos y elementos.
+  //   rellenarNodos("{tema}: antes {antes}", { tema: "Semilla", antes: ficha })
+  function rellenarNodos(texto, datos) {
+    return String(texto).split(/\{(\w+)\}/).map(function (parte, i) {
+      // Las partes impares son los nombres de las marcas
+      return i % 2 && datos.hasOwnProperty(parte) ? datos[parte] : parte;
+    });
+  }
+
+  // Fecha con el mes en palabras: "2 de diciembre de 2026". Las palabras
+  // las pone el propio navegador (Intl), no están escritas aquí.
+  function fechaLarga(iso) {
+    try { return new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }); }
+    catch (e) { return fechaCorta(iso); }
+  }
+
+  // Pasa un texto a minúsculas y sin tildes: "Maíz" -> "maiz".
+  // Sirve para relacionar la opción "Maíz" con el cultivo "maiz" de las
+  // reglas, sin escribir la palabra "Maíz" en este archivo.
+  function normalizar(texto) {
+    return String(texto).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  }
+
+  // Fecha legible en español del Perú, por ejemplo "2/12/2026".
+  function fechaCorta(iso) {
+    try { return new Date(iso).toLocaleDateString("es-PE"); }
+    catch (e) { return String(iso).slice(0, 10); }
+  }
+
+  // ¿El productor marcó la casilla de consentimiento?
+  // Sin consentimiento NO se guarda nada en el celular.
+  function hayConsentimiento() {
+    return estado.respuestas.consentimiento === true;
+  }
+
+  // Lee un dato guardado. Todo va en try/catch porque localStorage puede
+  // fallar: navegadores en modo privado, celulares sin espacio, o
+  // datos dañados que no se pueden leer.
+  function leer(clave, valorPorDefecto) {
+    try {
+      var texto = window.localStorage.getItem(clave);
+      return texto ? JSON.parse(texto) : valorPorDefecto;
+    } catch (e) {
+      return valorPorDefecto;
+    }
+  }
+
+  // Guarda un dato, SOLO si hay consentimiento. Devuelve true si pudo.
+  function escribir(clave, valor) {
+    if (!hayConsentimiento()) return false;
+    try {
+      window.localStorage.setItem(clave, JSON.stringify(valor));
+      return true;
+    } catch (e) {
+      avisarQueNoSeGuarda();
+      return false;
+    }
+  }
+
+  // Borra un dato guardado (por ejemplo, el progreso al terminar).
+  function borrar(clave) {
+    try { window.localStorage.removeItem(clave); } catch (e) { /* nada que hacer */ }
+  }
+
+  // Si el celular no deja guardar, se lo decimos al productor una sola vez,
+  // para que sepa que no debe cerrar la página a la mitad.
+  function avisarQueNoSeGuarda() {
+    var aviso = document.getElementById("aviso-guardado");
+    if (!aviso.hidden) return;
+    aviso.firstChild.textContent = T.errorGuardado;
+    aviso.hidden = false;
+  }
+
+  // Guarda el chequeo a medio hacer, para poder continuar después.
+  // Si el productor desmarcó el consentimiento, se borra lo que hubiera.
+  function guardarProgreso() {
+    if (!hayConsentimiento()) { borrar(CLAVES.progreso); return; }
+    escribir(CLAVES.progreso, estado);
+  }
+
+  // Devuelve el último chequeo terminado en este celular, o null.
+  function ultimoChequeo() {
+    var historial = leer(CLAVES.historial, []);
+    return historial.length ? historial[historial.length - 1] : null;
+  }
+
+  // Agrega un chequeo terminado al historial del celular.
+  function guardarChequeo(chequeo) {
+    var historial = leer(CLAVES.historial, []);
+    historial.push(chequeo);
+    escribir(CLAVES.historial, historial);
+  }
+
+  // Cola de envíos. En la versión 1 solo guarda el chequeo en el celular.
+  // La versión 2 leerá esta cola y mandará cada chequeo a una hoja de
+  // cálculo cuando haya internet; por eso ya existe esta función.
+  function encolarEnvio(chequeo) {
+    var cola = leer(CLAVES.cola, []);
+    cola.push({ chequeo: chequeo, encolado: new Date().toISOString(), enviado: false });
+    escribir(CLAVES.cola, cola);
+  }
+
+  // Devuelve el código propio del productor (tipo HUA-7K2Q). Se crea una
+  // sola vez por celular y se reutiliza en los siguientes chequeos.
+  function obtenerCodigoPropio() {
+    var codigo = leer(CLAVES.codigo, null);
+    if (codigo) return codigo;
+    codigo = crearCodigo();
+    escribir(CLAVES.codigo, codigo);
+    return codigo;
+  }
+
+  // Crea un código corto al azar. Se quitan las letras y números que se
+  // confunden al leerlos o dictarlos (0 y O, 1, I y L).
+  function crearCodigo() {
+    var letras = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    var azar = new Uint8Array(4);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(azar);
+    else for (var i = 0; i < 4; i++) azar[i] = Math.floor(Math.random() * 256);
+    var parte = "";
+    for (var j = 0; j < 4; j++) parte += letras.charAt(azar[j] % letras.length);
+    return T.prefijoCodigo + "-" + parte;
+  }
+
+  // Lee el código de invitación de la dirección (?ref=CODIGO). Se limpian
+  // los caracteres raros para guardar solo letras, números y guiones.
+  function codigoDeLaDireccion() {
+    var coincidencia = /[?&]ref=([^&#]*)/.exec(window.location.search);
+    if (!coincidencia) return "";
+    var valor;
+    try { valor = decodeURIComponent(coincidencia[1]); } catch (e) { valor = coincidencia[1]; }
+    return valor.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12);
+  }
+
+  // ========================
+  // 2. PASOS DEL CHEQUEO
+  // ========================
+
+  // Grupos de pantallas en el orden de la especificación, con el título
+  // de sección que se muestra encima de cada pregunta.
+  var GRUPOS = [
+    { clave: "datos", lista: R.datos, titulo: T.seccionDatos },
+    { clave: "pruebas", lista: R.pruebas, titulo: T.seccionPruebas },
+    { clave: "preguntas", lista: R.preguntas, titulo: T.seccionPreguntas },
+    { clave: "motivacion", lista: R.motivacion, titulo: T.seccionMotivacion }
+  ];
+
+  // Devuelve los cultivos elegidos como claves de reglas.js: ["palta", "maiz"].
+  // Si todavía no eligió, devuelve null.
+  function cultivosElegidos() {
+    var elegidos = estado.respuestas.cultivos;
+    if (!elegidos || !elegidos.length) return null;
+    var definicion = buscarPorId(R.datos, "cultivos");
+    return elegidos.map(function (i) { return normalizar(definicion.opciones[i]); });
+  }
+
+  // ¿Esta pregunta corresponde a los cultivos del productor?
+  // Mientras no haya elegido cultivo se cuentan todas; así el total de la
+  // barra de avance solo puede bajar ("falta menos"), nunca subir de golpe.
+  function aplica(item) {
+    // Con los códigos apagados (usarCodigos: false en reglas.js) no se
+    // pregunta por el código de quien lo invitó.
+    if (item.id === "codigo_invitacion" && !R.usarCodigos) return false;
+    if (!item.cultivo || item.cultivo === "todos") return true;
+    var cultivos = cultivosElegidos();
+    if (cultivos === null) return true;
+    // "cultivo" puede ser uno solo ("palta") o una lista (["maiz", "otro"]):
+    // la pregunta aparece si el productor marcó al menos uno de ellos.
+    var lista = Array.isArray(item.cultivo) ? item.cultivo : [item.cultivo];
+    return lista.some(function (c) { return cultivos.indexOf(c) !== -1; });
+  }
+
+  function buscarPorId(lista, id) {
+    for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
+    return null;
+  }
+
+  // Arma la lista de pantallas del chequeo según lo respondido hasta ahora.
+  // Se vuelve a calcular cada vez, porque si cambia los cultivos cambian
+  // las preguntas que le tocan.
+  function construirPasos() {
+    var pasos = [];
+    GRUPOS.forEach(function (grupo) {
+      grupo.lista.forEach(function (def) {
+        if (aplica(def)) pasos.push({ id: def.id, grupo: grupo, def: def });
+      });
+    });
+    return pasos;
+  }
+
+  // Devuelve las opciones de una pregunta en un solo formato: { t, c }.
+  // En reglas.js algunas opciones son textos sueltos ("Sí", "No") y otras
+  // tienen color ({ t: "Nunca", c: "verde" }).
+  // Las pruebas caseras SIEMPRE tienen la opción de no haberla hecho: si
+  // en reglas.js falta, se agrega aquí con el texto de la interfaz.
+  function opcionesDe(def, grupoClave) {
+    var opciones = (def.opciones || []).map(function (o) {
+      return typeof o === "string" ? { t: o } : o;
+    });
+    if (grupoClave === "pruebas") {
+      var tieneSinDato = opciones.some(function (o) { return o.c === "sin_dato"; });
+      if (!tieneSinDato) opciones.push({ t: T.opcionNoHice, c: "sin_dato" });
+    }
+    return opciones;
+  }
+
+  // Qué tipo de campo se dibuja. En "datos" lo dice reglas.js (tipo);
+  // en las demás secciones siempre es una sola opción a elegir.
+  function tipoDe(paso) {
+    return paso.grupo.clave === "datos" ? paso.def.tipo : "lista";
+  }
+
+  // ¿Es obligatorio responder? En "datos", solo si reglas.js lo indica.
+  // Las pruebas, preguntas y motivación son siempre obligatorias: sin
+  // respuesta no hay color en el semáforo (en las pruebas existe la
+  // opción "No hice la prueba", así que nunca se queda atascado).
+  function esObligatorio(paso) {
+    return paso.grupo.clave === "datos" ? paso.def.obligatorio === true : true;
+  }
+
+  // ¿La respuesta guardada cuenta como respondida?
+  function estaRespondida(paso) {
+    var valor = estado.respuestas[paso.id];
+    var tipo = tipoDe(paso);
+    if (tipo === "casilla") return valor === true;
+    if (tipo === "varias") return Array.isArray(valor) && valor.length > 0;
+    if (tipo === "texto") return typeof valor === "string" && valor.trim() !== "";
+    if (tipo === "textos") {
+      return Array.isArray(valor) && valor.some(function (t) { return String(t).trim() !== ""; });
+    }
+    return typeof valor === "number";
+  }
+
+  // ========================
+  // 3. PANTALLAS
+  // ========================
+
+  var app = document.getElementById("app");
+
+  // Cambia de pantalla: borra la anterior, dibuja la nueva, sube al
+  // inicio y pone el foco en el título (así el lector de pantalla
+  // anuncia la nueva pregunta).
+  //   nombre: "portada", "pregunta", "plan" o "comparacion". Va como clase
+  //   en <body> para que estilos.css pinte cada pantalla (la portada es añil).
+  function mostrar(nodos, conFoco, nombre) {
+    document.body.className = "pantalla-" + (nombre || "pregunta");
+    app.textContent = "";
+    agregar(app, nodos);
+    window.scrollTo(0, 0);
+    if (conFoco !== false) {
+      var titulo = app.querySelector("h1");
+      if (titulo) titulo.focus();
+    }
+  }
+
+  // Título de pantalla que puede recibir el foco (tabindex -1).
+  function titulo(texto, hijos, clase) {
+    return el("h1", { tabindex: "-1", id: "titulo-pantalla", class: clase, texto: texto }, hijos);
+  }
+
+  // Contenedor: las bandas de color van de borde a borde y el contenido,
+  // dentro de esta caja centrada. Así el texto y los botones se alinean
+  // al mismo margen izquierdo en celular, tablet y laptop.
+  //   etiqueta: "div" si se omite (cada pregunta usa "form")
+  function cont(clase, hijos, atributos, etiqueta) {
+    atributos = atributos || {};
+    atributos["class"] = "cont" + (clase ? " " + clase : "");
+    return el(etiqueta || "div", atributos, hijos);
+  }
+
+  // Barra añil de arriba con el nombre de la herramienta y, a la derecha,
+  // un texto corto (el avance). conCenefa: agrega la banda en zigzag debajo.
+  // Las preguntas van sin cenefa, para no competir con la fila de avance.
+  function barra(derecha, conCenefa) {
+    return [
+      el("div", { class: "barra" }, cont("barra-cont", [
+        el("span", { class: "marca", texto: T.tituloPagina }),
+        derecha ? el("span", { class: "avance", texto: derecha }) : null
+      ])),
+      conCenefa ? el("div", { class: "cenefa" }) : null
+    ];
+  }
+
+  // Dibuja una manta: cenefa + franjas + cenefa + flecos.
+  //   franjas: lista de { color, tema } (tema puede faltar)
+  //   op.tejer: las franjas se tejen una tras otra (solo en el plan)
+  //   op.mini: manta pequeña sin textos (comparación)
+  //   op.clara: cenefa y flecos blancos (sobre fondo añil, en la portada)
+  //   op.etiquetas: mostrar ícono y etiqueta del veredicto en cada franja
+  function manta(franjas, op) {
+    op = op || {};
+    var clases = "manta" + (op.tejer ? " tejer" : "") + (op.mini ? " mini" : "") +
+      (franjas.length > 14 ? " densa" : ""); // más de 14 franjas: más bajas
+    var lista = el("ul", { class: clases }, franjas.map(function (f, i) {
+      return el("li", {
+        class: "franja v-" + f.color,
+        // 70 ms de diferencia entre franjas al tejerse
+        style: op.tejer ? "animation-delay:" + (i * 70) + "ms" : null
+      }, op.mini ? null : [
+        op.etiquetas ? icono(f.color) : null,
+        f.tema ? el("span", { class: "tema", texto: f.tema }) : null,
+        op.etiquetas ? el("span", { class: "etiqueta", texto: R.etiquetas[f.color] }) : null
+      ]);
+    }));
+    return el("div", { class: "manta-marco" }, [
+      el("div", { class: "cenefa clara" }),
+      lista,
+      el("div", { class: "cenefa clara" }),
+      el("div", { class: op.clara ? "flecos claros" : "flecos" })
+    ]);
+  }
+
+  // Colores de la manta de ejemplo de la portada. No es un resultado:
+  // solo enseña la idea. Los nombres son temas reales de reglas.js.
+  var MANTA_EJEMPLO = ["verde", "amarillo", "verde", "rojo", "verde", "amarillo", "verde"];
+
+  // ---------- 1. Portada ----------
+  function mostrarInicio(conFoco) {
+    var guardado = leer(CLAVES.progreso, null);
+    var pie;
+    if (guardado && guardado.respuestas) {
+      // Hay un chequeo a medio hacer: ofrecer continuar o empezar de nuevo.
+      pie = [
+        el("p", { texto: T.avisoContinuar }),
+        el("button", { type: "button", class: "boton sobre-anil",
+          texto: T.botonContinuar, onclick: function () { continuar(guardado); } }),
+        el("button", { type: "button", class: "boton linea-clara",
+          texto: T.botonEmpezarDeNuevo, onclick: empezarDeNuevo })
+      ];
+    } else {
+      pie = [el("button", { type: "button", class: "boton sobre-anil",
+        texto: T.botonEmpezar, onclick: empezarDeNuevo })];
+    }
+    pie.push(el("p", { class: "datos", texto: T.inicioDuracion + " " + T.inicioSinSenal }));
+
+    var ejemplo = manta(MANTA_EJEMPLO.map(function (c, i) {
+      return { color: c, tema: R.preguntas[i] ? R.preguntas[i].tema : "" };
+    }), { clara: true });
+    ejemplo.className = "tendida";
+    ejemplo.setAttribute("aria-hidden", "true");
+
+    // Texto y botón a la izquierda; en laptop, la manta tendida a la
+    // derecha (en celular y tablet, debajo). El botón va ANTES de la
+    // manta: se ve sin desplazar en 360 x 640.
+    mostrar([el("div", { class: "portada" }, cont("portada-cont", [
+      el("div", { class: "portada-texto" }, [
+        el("span", { class: "marca", texto: T.tituloPagina }),
+        titulo(T.tituloPortada),
+        el("p", { class: "bajada", texto: T.inicioQueEs }),
+        el("div", { class: "pie" }, pie)
+      ]),
+      ejemplo
+    ]))], conFoco, "portada");
+  }
+
+  // Empieza un chequeo nuevo. Si la dirección trae ?ref=CODIGO, rellena
+  // solo el campo del código de invitación (si los códigos están activos).
+  function empezarDeNuevo() {
+    borrar(CLAVES.progreso);
+    estado = nuevoEstado();
+    var ref = R.usarCodigos ? codigoDeLaDireccion() : "";
+    if (ref) estado.respuestas.codigo_invitacion = ref;
+    irA(construirPasos()[0].id);
+  }
+
+  // Retoma el chequeo guardado en la pantalla donde se quedó.
+  function continuar(guardado) {
+    estado = guardado;
+    var pasos = construirPasos();
+    var existe = pasos.some(function (p) { return p.id === estado.pasoId; });
+    irA(existe ? estado.pasoId : pasos[0].id);
+  }
+
+  // Va a una pantalla, guarda el avance y la dibuja.
+  function irA(pasoId) {
+    estado.pasoId = pasoId;
+    guardarProgreso();
+    mostrarPaso();
+  }
+
+  // Rubro encima de la pregunta: el pictograma y el nombre del cultivo
+  // (Palta, Maíz) si la pregunta es de un cultivo; si no, la sección.
+  function rubroDe(paso) {
+    var nombre = nombreCultivo(paso.def.cultivo);
+    return el("span", { class: "rubro" }, nombre ?
+      [icono(paso.def.cultivo), nombre] : paso.grupo.titulo);
+  }
+
+  // Posición de una pantalla (por su id) en la lista de pasos; -1 si no está.
+  function posicionEn(pasos, id) {
+    for (var i = 0; i < pasos.length; i++) if (pasos[i].id === id) return i;
+    return -1;
+  }
+
+  // ---------- 2 y 3. Pantalla de una pregunta ----------
+  function mostrarPaso() {
+    var pasos = construirPasos();
+    var indice = 0;
+    for (var i = 0; i < pasos.length; i++) if (pasos[i].id === estado.pasoId) indice = i;
+    var paso = pasos[indice];
+    var esUltimo = indice === pasos.length - 1;
+    var textoAvance = rellenar(T.avance, { actual: indice + 1, total: pasos.length });
+
+    // Fila de avance: un segmento por paso (hechos, actual, por hacer).
+    var tejido = cont(null, el("div", { class: "tejido", role: "progressbar",
+      "aria-valuemin": "1", "aria-valuemax": String(pasos.length),
+      "aria-valuenow": String(indice + 1), "aria-valuetext": textoAvance },
+      pasos.map(function (p, j) {
+        return el("i", { class: j < indice ? "hecho" : j === indice ? "actual" : null });
+      })));
+
+    var error = el("p", { class: "error", role: "alert", hidden: true });
+
+    var formulario = cont("cuerpo", null, { novalidate: true, onsubmit: function (evento) {
+      evento.preventDefault();
+      if (esObligatorio(paso) && !estaRespondida(paso)) {
+        error.textContent = T.errorObligatorio;
+        error.hidden = false;
+        return;
+      }
+      // La lista de pantallas se vuelve a armar AHORA, con la respuesta
+      // recién dada: si en "¿Qué cultiva?" marcó solo palta, la pantalla
+      // de "Otro" ya no va. Con la lista vieja se iba a una pantalla que
+      // ya no existe y la página volvía a la primera pregunta.
+      var ahora = construirPasos();
+      var aqui = posicionEn(ahora, paso.id);
+      if (aqui === ahora.length - 1) terminar();
+      else irA(ahora[aqui + 1].id);
+    } }, "form");
+
+    // Enunciado (rubro, pregunta y ayuda) y respuestas: uno debajo del
+    // otro en celular y tablet; lado a lado en laptop.
+    // (En el consentimiento no hay rubro: el título ya es la sección.)
+    var tipo = tipoDe(paso);
+    var partes = campoDe(paso, tipo, function () { error.hidden = true; });
+    agregar(formulario, [
+      el("div", { class: "enunciado" }, [
+        tipo === "casilla" ? null : rubroDe(paso),
+        partes[0],
+        paso.def.ayuda ? el("p", { class: "ayuda", texto: paso.def.ayuda }) : null
+      ]),
+      el("div", { class: "respuestas" }, partes.slice(1).concat([error,
+      // Abajo: "Atrás" como enlace y "Siguiente" como botón.
+      el("div", { class: "acciones-pie" }, [
+        el("button", { type: "button", class: "atras", texto: T.botonAtras,
+          onclick: function () {
+            // También con la lista recién armada (ver arriba).
+            var ahora = construirPasos();
+            var aqui = posicionEn(ahora, paso.id);
+            if (aqui <= 0) mostrarInicio();
+            else irA(ahora[aqui - 1].id);
+          } }),
+        el("button", { type: "submit", class: "boton",
+          texto: esUltimo ? T.botonVerPlan : T.botonSiguiente })
+      ])]))
+    ]);
+    mostrar(barra(textoAvance).concat([tejido, formulario]));
+  }
+
+  // Título de la pregunta (31 px). Si no es obligatoria, lo dice debajo.
+  function tituloPregunta(paso, contenido) {
+    return el("h1", { tabindex: "-1", id: "titulo-pantalla", class: "pregunta" }, [
+      contenido,
+      esObligatorio(paso) ? null : el("span", { class: "nota-campo", texto: T.opcional })
+    ]);
+  }
+
+  // Una opción elegible: el campo real (radio o casilla) va oculto y a su
+  // lado la tarjeta visible (<label>) que lo marca al tocarla. Así se
+  // puede usar con el dedo, con teclado y con lector de pantalla.
+  //   tipoTarjeta: "opcion" (bloque) o "ficha" (cultivo con pictograma)
+  function elegible(tipoCampo, nombre, idCampo, marcado, contenido, tipoTarjeta) {
+    var entrada = el("input", { type: tipoCampo, name: nombre, id: idCampo,
+      class: "oculto", checked: marcado });
+    var tarjeta = el("label", { for: idCampo, class: tipoTarjeta + (marcado ? " elegida" : "") }, contenido);
+    return { entrada: entrada, tarjeta: tarjeta };
+  }
+
+  // Dibuja el campo según su tipo. Cada cambio se guarda de inmediato,
+  // para que si se cierra la página no se pierda lo que marcó.
+  //   alCambiar: función que se llama en cada cambio (oculta el error)
+  // Devuelve [título, campo...].
+  function campoDe(paso, tipo, alCambiar) {
+    var id = paso.id;
+    var valor = estado.respuestas[id];
+    var def = paso.def;
+
+    function cambio(nuevoValor) {
+      estado.respuestas[id] = nuevoValor;
+      guardarProgreso();
+      alCambiar();
+    }
+
+    // Casilla única (consentimiento): un bloque con visto.
+    if (tipo === "casilla") {
+      var c = elegible("checkbox", "campo-" + id, "campo-" + id, valor === true,
+        [el("span", { texto: def.texto }), icono("check")], "opcion");
+      c.entrada.addEventListener("change", function () {
+        c.tarjeta.classList.toggle("elegida", c.entrada.checked);
+        cambio(c.entrada.checked);
+      });
+      return [titulo(paso.grupo.titulo, null, "pregunta"),
+        el("div", { class: "opciones" }, [c.entrada, c.tarjeta])];
+    }
+
+    // Texto libre (código de invitación, nombre de otro cultivo).
+    // "maximo" en reglas.js cambia el largo permitido. El código de
+    // invitación se escribe en mayúsculas; lo demás, como frase normal.
+    if (tipo === "texto") {
+      var esCodigo = id === "codigo_invitacion";
+      var caja = el("input", { type: "text", id: "campo-" + id, value: valor || "",
+        autocomplete: "off", autocapitalize: esCodigo ? "characters" : "sentences",
+        maxlength: String(def.maximo || 20) });
+      caja.addEventListener("input", function () { cambio(caja.value.trim()); });
+      return [tituloPregunta(paso, el("label", { for: "campo-" + id, texto: def.texto })), caja];
+    }
+
+    // Varios textos (otros cultivos): empieza con un recuadro y, cuando
+    // se escribe en el último, aparece otro debajo. Guarda una lista.
+    if (tipo === "textos") {
+      var maxCajas = def.cantidad || 5;
+      var iniciales = Array.isArray(valor) ? valor.slice() :
+        (typeof valor === "string" && valor !== "" ? [valor] : []);
+      var contenedor = el("div", { class: "cajas" });
+      var cajas = [];
+
+      function leerCajas() {
+        cambio(cajas.map(function (c) { return c.value.trim(); })
+                    .filter(function (t) { return t !== ""; }));
+      }
+
+      function agregarCaja(texto) {
+        var numero = cajas.length;
+        var idCaja = "campo-" + id + "-" + numero;
+        var entrada = el("input", { type: "text", id: idCaja, value: texto || "",
+          autocomplete: "off", autocapitalize: "sentences", maxlength: String(def.maximo || 20) });
+        entrada.addEventListener("input", function () {
+          leerCajas();
+          // ¿Se escribió en el último recuadro? Entonces se ofrece uno más.
+          var esUltima = cajas[cajas.length - 1] === entrada;
+          if (esUltima && entrada.value.trim() !== "" && cajas.length < maxCajas) agregarCaja("");
+        });
+        // El primer recuadro usa la pregunta como etiqueta; los demás, la suya.
+        if (numero > 0) agregar(contenedor, [el("label", { for: idCaja, class: "etiqueta-extra", texto: def.etiquetaExtra })]);
+        agregar(contenedor, [entrada]);
+        cajas.push(entrada);
+      }
+
+      iniciales.forEach(function (t) { agregarCaja(t); });
+      if (cajas.length < maxCajas) agregarCaja("");
+      return [tituloPregunta(paso, el("label", { for: "campo-" + id + "-0", texto: def.texto })), contenedor];
+    }
+
+    var opciones = opcionesDe(def, paso.grupo.clave);
+
+    // Lista larga (más de 6 opciones, como los distritos): lista desplegable.
+    if (tipo === "lista" && opciones.length > 6) {
+      var selector = el("select", { id: "campo-" + id },
+        [el("option", { value: "", texto: T.elegirOpcion })].concat(opciones.map(function (o, i) {
+          return el("option", { value: String(i), texto: o.t, selected: valor === i });
+        })));
+      selector.addEventListener("change", function () {
+        cambio(selector.value === "" ? null : Number(selector.value));
+      });
+      return [tituloPregunta(paso, el("label", { for: "campo-" + id, texto: def.texto })), selector];
+    }
+
+    // Lista corta o varias opciones. Si todas las opciones tienen
+    // pictograma (Palta, Maíz), se muestran como fichas grandes.
+    var varias = tipo === "varias";
+    var conDibujo = opciones.every(function (o) {
+      return document.getElementById("icono-" + normalizar(o.t));
+    });
+    var tipoTarjeta = conDibujo ? "ficha" : "opcion";
+    var grupo = el("fieldset", { "aria-labelledby": "titulo-pantalla", class: conDibujo ? "fichas" : "opciones" });
+    var pares = opciones.map(function (o, i) {
+      var marcado = varias ? (Array.isArray(valor) && valor.indexOf(i) !== -1) : valor === i;
+      var contenido = conDibujo ?
+        [icono(normalizar(o.t)), o.t, icono("check", "marca-ok")] :
+        [el("span", { texto: o.t }), icono("check")];
+      var par = elegible(varias ? "checkbox" : "radio", "campo-" + id, "campo-" + id + "-" + i,
+        marcado, contenido, tipoTarjeta);
+      par.entrada.addEventListener("change", function () {
+        // Volver a pintar todas: las elegidas se rellenan de añil.
+        var elegidos = [];
+        pares.forEach(function (otro, j) {
+          otro.tarjeta.classList.toggle("elegida", otro.entrada.checked);
+          if (otro.entrada.checked) elegidos.push(j);
+        });
+        cambio(varias ? elegidos : i);
+      });
+      return par;
+    });
+    pares.forEach(function (par) { agregar(grupo, [par.entrada, par.tarjeta]); });
+    return [tituloPregunta(paso, def.texto), grupo];
+  }
+
+  // ========================
+  // 4. EL PLAN
+  // ========================
+
+  // Orden de urgencia de los colores (para ordenar acciones y comparar).
+  var GRAVEDAD = { rojo: 0, amarillo: 1, verde: 2 };
+
+  // Recorre las pruebas y preguntas respondidas y busca su color en
+  // reglas.js. Devuelve una lista de temas: { def, color, orden }.
+  function calcularResultado() {
+    var temas = [];
+    construirPasos().forEach(function (paso, orden) {
+      var clave = paso.grupo.clave;
+      if (clave !== "pruebas" && clave !== "preguntas") return; // datos y motivación no dan color
+      var indice = estado.respuestas[paso.id];
+      var opcion = opcionesDe(paso.def, clave)[indice];
+      if (!opcion || !opcion.c) return;
+      temas.push({ def: paso.def, color: opcion.c, orden: orden });
+    });
+    return temas;
+  }
+
+  // Elige las acciones urgentes, como dice la especificación:
+  // primero los rojos, luego los amarillos; dentro de cada color, por
+  // prioridad (1 primero). Si hay empate, va primero el que aparece antes
+  // en reglas.js. Los "sin_dato" y los verdes no generan acción.
+  // Orden de urgencia entre dos temas: color, luego prioridad, luego el
+  // orden en que aparecen en reglas.js.
+  function porUrgencia(a, b) {
+    return (GRAVEDAD[a.color] - GRAVEDAD[b.color]) ||
+           ((a.def.prioridad || 99) - (b.def.prioridad || 99)) ||
+           (a.orden - b.orden);
+  }
+
+  // A qué grupo pertenece un tema para repartir las acciones: su cultivo
+  // si es propio de uno solo ("palta"); si no, el grupo común.
+  function grupoDeTema(tema) {
+    var c = tema.def.cultivo;
+    return (typeof c === "string" && c !== "todos") ? c : "comun";
+  }
+
+  function elegirAcciones(temas) {
+    var maximo = R.plan.maxAcciones;
+    var candidatos = temas
+      .filter(function (t) { return t.color === "rojo" || t.color === "amarillo"; })
+      .sort(porUrgencia);
+    var cultivos = cultivosElegidos();
+    if (!R.plan.repartirPorCultivo || !cultivos || cultivos.length < 2) {
+      return candidatos.slice(0, maximo);
+    }
+    // Con varios cultivos: primero la acción más urgente de cada grupo
+    // (cada cultivo marcado y los temas comunes), para que ninguno se
+    // quede fuera del plan. Si sobran lugares, se llenan por urgencia.
+    var elegidas = [];
+    var gruposVistos = {};
+    candidatos.forEach(function (t) {
+      var grupo = grupoDeTema(t);
+      if (!gruposVistos[grupo] && elegidas.length < maximo) {
+        gruposVistos[grupo] = true;
+        elegidas.push(t);
+      }
+    });
+    candidatos.forEach(function (t) {
+      if (elegidas.length < maximo && elegidas.indexOf(t) === -1) elegidas.push(t);
+    });
+    return elegidas.sort(porUrgencia);
+  }
+
+  // Texto de la acción: el general de reglas.js más, si existe, la frase
+  // propia de cada cultivo que marcó el productor ("accionExtra").
+  function textoAccion(def) {
+    var texto = def.accion;
+    var cultivos = cultivosElegidos();
+    if (def.accionExtra && cultivos) {
+      cultivos.forEach(function (c) {
+        if (def.accionExtra[c]) texto += " " + def.accionExtra[c];
+      });
+    }
+    return texto;
+  }
+
+  // Compara los colores del chequeo nuevo con los del anterior.
+  // Solo se comparan los temas que tienen color en los dos chequeos (si en
+  // uno fue "sin dato" no se puede saber si mejoró o empeoró).
+  function comparar(coloresNuevos, coloresAnteriores) {
+    var resultado = { mejoraron: [], empeoraron: [], igual: [] };
+    Object.keys(coloresNuevos).forEach(function (id) {
+      var ahora = coloresNuevos[id];
+      var antes = coloresAnteriores[id];
+      if (!(ahora in GRAVEDAD) || !(antes in GRAVEDAD)) return;
+      var item = { id: id, antes: antes, ahora: ahora };
+      if (GRAVEDAD[ahora] > GRAVEDAD[antes]) resultado.mejoraron.push(item);
+      else if (GRAVEDAD[ahora] < GRAVEDAD[antes]) resultado.empeoraron.push(item);
+      else resultado.igual.push(item);
+    });
+    return resultado;
+  }
+
+  // Busca el nombre corto (tema) de una prueba o pregunta por su id.
+  function temaDe(id) {
+    var def = buscarPorId(R.pruebas, id) || buscarPorId(R.preguntas, id);
+    return def ? nombreTema(def) : id;
+  }
+
+  // Nombre del tema para mostrar. Si el productor eligió los dos cultivos,
+  // hay temas repetidos (por ejemplo "Abonamiento" de palta y de maíz); en
+  // ese caso se agrega el cultivo: "Abonamiento (Palta)". El nombre del
+  // cultivo se toma de las opciones de reglas.js, no se escribe aquí.
+  function nombreTema(def) {
+    var cultivos = cultivosElegidos();
+    var nombre = nombreCultivo(def.cultivo);
+    if (!cultivos || cultivos.length < 2 || !nombre) return def.tema;
+    return def.tema + " (" + nombre + ")";
+  }
+
+  // Nombre visible de un cultivo de reglas.js ("palta" -> "Palta"), tomado
+  // de las opciones de la pregunta "cultivos". null si no es un cultivo.
+  // Los cultivos que el productor escribió en "Otro", como lista de textos.
+  // (Un chequeo guardado con la versión anterior tenía un solo texto.)
+  function otrosCultivos() {
+    var valor = estado.respuestas.cultivo_otro;
+    var lista = Array.isArray(valor) ? valor : (typeof valor === "string" ? [valor] : []);
+    return lista.map(function (t) { return String(t).trim(); })
+                .filter(function (t) { return t !== ""; });
+  }
+
+  function nombreCultivo(clave) {
+    // Si marcó "Otro" y escribió qué cultivo es, se muestra lo que escribió
+    // ("Papa") en vez de la palabra "Otro".
+    // Si la pregunta vale para varios cultivos no lleva el nombre de ninguno.
+    if (Array.isArray(clave)) return null;
+    var escritos = otrosCultivos();
+    if (clave === "otro" && escritos.length) return escritos.join(", ");
+    var opciones = buscarPorId(R.datos, "cultivos").opciones;
+    for (var i = 0; i < opciones.length; i++) {
+      if (normalizar(opciones[i]) === clave) return opciones[i];
+    }
+    return null;
+  }
+
+  // Se llama al tocar "Ver mi plan": guarda el chequeo y muestra el plan.
+  function terminar() {
+    var temas = calcularResultado();
+    var colores = {};
+    temas.forEach(function (t) { colores[t.def.id] = t.color; });
+
+    // El anterior se busca ANTES de guardar el nuevo, para poder comparar.
+    var anterior = ultimoChequeo();
+    var chequeo = {
+      fecha: new Date().toISOString(),
+      versionReglas: R.version,
+      respuestas: estado.respuestas,
+      colores: colores,
+      // Con los códigos apagados no se crea ni se guarda ninguno.
+      codigoPropio: R.usarCodigos ? obtenerCodigoPropio() : "",
+      codigoInvitacion: R.usarCodigos ? (estado.respuestas.codigo_invitacion || "") : ""
+    };
+    guardarChequeo(chequeo);
+    encolarEnvio(chequeo);
+    borrar(CLAVES.progreso); // ya terminó: no hay nada que continuar
+
+    // Si hay un chequeo anterior, primero la comparación; si no, el plan.
+    if (anterior && anterior.colores) mostrarComparacion(chequeo, temas, anterior);
+    else mostrarPlan(chequeo, temas);
+  }
+
+  // ---------- 4. Pantalla del plan ----------
+  function mostrarPlan(chequeo, temas) {
+    // Resumen del encabezado: cuántos temas hay de cada veredicto, con las
+    // etiquetas de reglas.js. Ejemplo: "2 Urgente, 3 Por mejorar, 9 Bien".
+    var cuenta = {};
+    temas.forEach(function (t) { cuenta[t.color] = (cuenta[t.color] || 0) + 1; });
+    var resumen = ["rojo", "amarillo", "verde", "sin_dato"].filter(function (c) { return cuenta[c]; })
+      .map(function (c) { return cuenta[c] + " " + R.etiquetas[c]; }).join(", ");
+
+    var nodos = [
+      el("div", { class: "plan-cab" }, cont(null, [
+        el("div", { class: "fila" }, [
+          el("span", { class: "marca", texto: T.tituloPagina }),
+          el("span", { texto: fechaLarga(chequeo.fecha) })
+        ]),
+        titulo(T.tituloPlan),
+        el("p", { texto: resumen })
+      ])),
+      el("div", { class: "cenefa" })
+    ];
+    // La manta completa: lo primero que salta a la vista. Cada franja con
+    // su ícono, el nombre del tema y la etiqueta. Se teje al aparecer.
+    // En laptop va a la izquierda y se queda fija mientras se leen los pasos.
+    var columnas = cont("plan-cols", el("section", { class: "bloque col-manta" }, [
+      el("h2", { texto: T.tituloSemaforo }),
+      manta(temas.map(function (t) { return { color: t.color, tema: nombreTema(t.def) }; }),
+        { tejer: true, etiquetas: true })
+    ]));
+    nodos.push(columnas);
+
+    // Acciones urgentes, numeradas en el orden en que conviene hacerlas.
+    var acciones = elegirAcciones(temas);
+    var todoVerde = temas.length > 0 && temas.every(function (t) { return t.color === "verde"; });
+    var bloqueAcciones = el("section", { class: "bloque col-pasos" }, el("h2", { texto: T.tituloAcciones }));
+    if (todoVerde) {
+      agregar(bloqueAcciones, el("p", { class: "todo-verde", texto: R.plan.mensajeTodoVerde }));
+    } else if (!acciones.length) {
+      agregar(bloqueAcciones, el("p", { class: "sin-acciones", texto: T.sinAcciones }));
+    } else {
+      agregar(bloqueAcciones, el("ol", { class: "pasos" }, acciones.map(function (a, i) {
+        return el("li", { class: "paso" }, [
+          el("span", { class: "num", "aria-hidden": "true", texto: String(i + 1) }),
+          el("div", null, [
+            ficha(a.color, nombreTema(a.def), true),
+            el("h3", { texto: textoAccion(a.def) }),
+            el("p", { class: "senal" }, [el("b", { texto: T.senal30 }), a.def.senal30]),
+            a.def.derivar ? el("p", { class: "derivar", texto: R.plan.mensajeDerivar }) : null
+          ])
+        ]);
+      })));
+    }
+    agregar(columnas, bloqueAcciones);
+
+    // Banda añil con el código propio y el botón de compartir
+    // (en laptop: el código a la izquierda, el botón a la derecha).
+    // Con los códigos apagados queda solo la invitación a compartir, y la
+    // banda no sale al imprimir porque en papel el botón no sirve.
+    var conCodigo = R.usarCodigos && chequeo.codigoPropio;
+    nodos.push(el("div", { class: conCodigo ? "codigo" : "codigo no-imprimir" }, cont("codigo-cont", [
+      conCodigo
+        ? el("div", null, [
+            el("p", { class: "rotulo", texto: T.tituloCodigo }),
+            el("p", { class: "valor", texto: chequeo.codigoPropio }),
+            el("p", { class: "explica", texto: T.explicaCodigo })
+          ])
+        : el("div", null, [el("p", { class: "invita", texto: T.tituloCompartir })]),
+      el("a", { class: "boton sobre-anil no-imprimir",
+        href: enlaceWhatsApp(conCodigo ? chequeo.codigoPropio : ""),
+        target: "_blank", rel: "noopener" }, [icono("compartir"), T.botonCompartir])
+    ])));
+
+    // Cierre: guardar, recordatorio de los 30 días y empezar otro chequeo.
+    nodos.push(cont("cierre", [
+      el("button", { type: "button", class: "boton linea no-imprimir", texto: T.botonGuardar,
+        onclick: function () { window.print(); } }),
+      el("p", { texto: R.plan.recordatorio }),
+      el("button", { type: "button", class: "boton linea no-imprimir", texto: T.botonNuevoChequeo,
+        onclick: function () { estado = nuevoEstado(); mostrarInicio(); } })
+    ]));
+    // Al pie, en letra pequeña: el plan es una orientación general y a
+    // quién consultar (texto en reglas.js, plan.pieConsulta). También sale
+    // al imprimir.
+    if (R.plan.pieConsulta) {
+      nodos.push(cont("pie-consulta", el("p", { texto: R.plan.pieConsulta })));
+    }
+
+    mostrar(nodos, true, "plan");
+  }
+
+  // Ficha pequeña con el color de un veredicto y un texto (el tema o la
+  // etiqueta). conIcono: agrega el ícono del veredicto delante.
+  function ficha(color, texto, conIcono) {
+    return el("span", { class: "chip v-" + color }, [conIcono ? icono(color) : null, texto]);
+  }
+
+  // ---------- 5. Pantalla de comparación ----------
+  // Se muestra al terminar, si en este celular hay un chequeo anterior.
+  // Su botón lleva al plan nuevo.
+  function mostrarComparacion(chequeo, temas, anterior) {
+    var cambios = comparar(chequeo.colores, anterior.colores);
+
+    // Una manta pequeña por chequeo, con los mismos temas en el mismo
+    // orden. Si un tema no estaba antes, va en gris (sin dato).
+    var columna = function (fecha, colorDe) {
+      return el("div", null, [
+        el("p", { class: "fecha", texto: rellenar(T.fechaPlan, { fecha: fechaLarga(fecha) }) }),
+        manta(temas.map(function (t) { return { color: colorDe(t) }; }), { mini: true })
+      ]);
+    };
+
+    // Lista de cambios: "Semilla: antes [Urgente], ahora [Bien]".
+    var lista = function (titulo, items, plantilla) {
+      return [
+        el("h2", { texto: titulo }),
+        items.length ? el("ul", { class: "cambios" }, items.map(function (c) {
+          return el("li", null, rellenarNodos(plantilla, {
+            tema: el("b", { texto: temaDe(c.id) }),
+            antes: ficha(c.antes, R.etiquetas[c.antes]),
+            ahora: ficha(c.ahora, R.etiquetas[c.ahora])
+          }));
+        })) : el("p", { class: "nada", texto: T.ninguno })
+      ];
+    };
+
+    // En laptop: resumen y listas a la izquierda, las dos mantas a la derecha.
+    mostrar(barra(null, true).concat([
+      cont("comp", [
+        el("div", { class: "comp-cab" }, [
+          el("p", { class: "contador", texto: T.tituloComparacion }),
+          titulo(T.mejoraron + ": " + cambios.mejoraron.length, null, "resumen")
+        ]),
+        // Las mantas son apoyo visual: el lector de pantalla recibe lo
+        // mismo en las listas.
+        el("div", { class: "dos-mantas", "aria-hidden": "true" }, [
+          columna(anterior.fecha, function (t) {
+            var c = anterior.colores[t.def.id];
+            return R.etiquetas[c] ? c : "sin_dato";
+          }),
+          columna(chequeo.fecha, function (t) { return t.color; })
+        ]),
+        el("div", { class: "comp-lista" }, [].concat(
+          lista(T.mejoraron, cambios.mejoraron, T.cambioColor),
+          lista(T.empeoraron, cambios.empeoraron, T.cambioColor),
+          lista(T.sinCambio, cambios.igual, T.mismoColor),
+          el("button", { type: "button", class: "boton", texto: T.botonVerPlan,
+            onclick: function () { mostrarPlan(chequeo, temas); } })
+        ))
+      ])
+    ]), true, "comparacion");
+  }
+
+  // Arma el enlace de WhatsApp con el texto de reglas.js, el código y el
+  // enlace a la página con ?ref=CODIGO. Si en reglas.js hay una dirección
+  // pública (enlacePublico), se usa esa; si no, la dirección actual.
+  // Sin código (códigos apagados) va el mensaje corto y el enlace limpio.
+  function enlaceWhatsApp(codigo) {
+    var base = T.enlacePublico || window.location.href.split(/[?#]/)[0];
+    var texto = codigo
+      ? R.plan.textoCompartir + codigo + "\n" + base + "?ref=" + encodeURIComponent(codigo)
+      : R.plan.textoCompartirSinCodigo + "\n" + base;
+    return "https://wa.me/?text=" + encodeURIComponent(texto);
+  }
+
+  // ========================
+  // 5. ARRANQUE
+  // ========================
+
+  // Título de la pestaña del navegador.
+  document.title = T.tituloPagina;
+
+  // Aviso de versión de prueba: solo si reglas.js dice mostrarAviso: true
+  // (independiente de "validado").
+  if (R.mostrarAviso === true) {
+    var aviso = document.getElementById("aviso-prueba");
+    aviso.firstChild.textContent = R.avisoPrueba;
+    aviso.hidden = false;
+  }
+
+  // Primera pantalla. Sin mover el foco, para no saltar al abrir la página.
+  mostrarInicio(false);
+
+  // Con teclado: 1, 2, 3... eligen la respuesta de ese número y Enter
+  // avanza. No actúa mientras se escribe en la caja de texto o se elige en
+  // la lista desplegable, ni sobre los botones (Enter ya los usa).
+  document.addEventListener("keydown", function (evento) {
+    var form = app.querySelector("form");
+    var donde = evento.target;
+    if (!form || evento.ctrlKey || evento.altKey || evento.metaKey ||
+        donde.tagName === "SELECT" || donde.type === "text") return;
+    var n = Number(evento.key);
+    var entradas = form.querySelectorAll("input.oculto");
+    if (n >= 1 && n <= entradas.length) {
+      evento.preventDefault();
+      entradas[n - 1].focus();
+      entradas[n - 1].click(); // marca (o desmarca la casilla) y avisa el cambio
+    } else if (evento.key === "Enter" && donde.tagName !== "BUTTON" && donde.tagName !== "A") {
+      evento.preventDefault();
+      form.querySelector("button[type=submit]").click();
+    }
+  });
+
+  // Guardar la página en el celular para abrirla sin señal (sw.js).
+  // Solo por https: abriendo el archivo desde el disco no hace falta, y
+  // los navegadores no lo permiten. Si falla, la página sigue igual.
+  if (window.location.protocol === "https:" && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* sin caché, nada más */ });
+  }
+})();
+</script>
+</body>
+</html>
