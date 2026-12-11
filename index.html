@@ -33,7 +33,7 @@
   <style>
 /* Chacra Clara (base: prototipo-diseno.html v4). Una sola interfaz:
    celular de base; los @media (min-width) solo reacomodan para tablet y
-   laptop. Letra del celular, en rem; sin gap. Máx. 15 KB. */
+   laptop. Letra del celular, en rem; sin gap. Máx. 17 KB. */
 /* Verde, ámbar y rojo: solo veredictos */
 :root{--anil:#1B2A7A;--anil-claro:#E4E8FB;--blanco:#FFF;--negro:#000;--verde:#177A3B;--ambar:#F5B400;--rojo:#C62828;--gris:#E6E6E6;--fuente:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -161,6 +161,18 @@ select,input[type=text]{width:100%;min-height:68px;padding:12px 16px;border:2px 
 .paso .derivar{margin-top:10px;padding-left:12px;border-left:4px solid var(--negro);font-size:1.0625rem;font-weight:700;max-width:30em}
 .todo-verde{margin-top:16px;padding:14px 16px;border:2px solid var(--negro);border-left:12px solid var(--verde);font-weight:700}
 .sin-acciones{margin-top:16px}
+/* Enviarse el plan por WhatsApp, justo debajo de las acciones */
+.boton.enviarme{margin-top:18px}
+/* Lo que ya hace bien: fichas verdes, una por línea */
+.bien{list-style:none;margin:12px 0 0;padding:0}
+.bien li{margin-top:8px}
+.bien .chip{display:inline-flex;align-items:center;padding:4px 10px 4px 8px;font-size:1rem}
+.bien .chip svg{width:16px;height:16px;flex:none;margin-right:6px}
+/* Lista completa de temas, cerrada al principio */
+.todos-temas{margin-top:22px}
+.todos-temas summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--anil);text-decoration:underline;cursor:pointer}
+.notas p + p{margin-top:8px}
+.botones-fin .boton + .boton{margin-top:12px}
 .codigo{margin-top:22px;background:var(--anil);color:var(--blanco);padding:18px 0 20px}
 .codigo .rotulo,.codigo .explica{font-size:1rem}
 .codigo .valor{font-size:2.5rem;line-height:1.05;font-weight:900;letter-spacing:.04em;margin-top:2px}
@@ -234,8 +246,13 @@ select,input[type=text]{width:100%;min-height:68px;padding:12px 16px;border:2px 
 .plan-cab h1{font-size:3.5rem;margin-top:28px}
 .plan-cab p{font-size:1.3125rem}
 .plan-cols{display:flex;align-items:flex-start;padding-top:14px}
-.col-manta{width:420px;flex:none;position:sticky;top:16px}
-.col-pasos{flex:1;margin-left:64px}
+.col-manta{width:420px;flex:none;margin-left:64px}
+.col-pasos{flex:1}
+.boton.enviarme{max-width:380px}
+.notas{display:block}
+.cierre.notas p{margin:0;width:auto}
+.cierre.notas p + p{margin-top:8px}
+.botones-fin .boton + .boton{margin-top:0;margin-left:16px}
 .codigo{margin-top:44px;padding:28px 0}
 .codigo-cont{display:flex;align-items:center;justify-content:space-between}
 .codigo-cont > div{margin-right:28px}
@@ -273,8 +290,9 @@ body{min-height:0}
 .tejer .franja{animation:none}
 .cont{max-width:none}
 .plan-cols{display:flex;align-items:flex-start}
-.col-manta{width:45%;flex:none}
-.col-pasos{flex:1;margin-left:24px}
+.col-manta{width:45%;flex:none;margin-left:24px}
+.col-pasos{flex:1}
+.todos-temas summary{display:none}
 .franja,.manta.densa .franja,.franja.v-amarillo,.franja.v-rojo{min-height:0}
 }
 </style>
@@ -346,10 +364,14 @@ body{min-height:0}
 //   derivar    true = además de la acción, enviar al técnico
 //   validar    true = el agrónomo todavía no revisó esta regla
 //   fuente     de dónde salió la regla
+//   mostrar    false = la pregunta no se hace (sin borrarla)
+//   soloSi     { otraPregunta: [opciones] }: se hace solo con esas respuestas
+//   obligatorio  false = puede dejarse en blanco
+//   apura      false = su acción es para más adelante; en rojo dice "Importante"
 // ------------------------------------------------------------------
 
 window.REGLAS = {
-  version: "0.2-borrador",
+  version: "0.3-borrador",
   validado: false,
   mostrarAviso: false,
   // Códigos de invitación. Con false (por ahora) la página no pregunta
@@ -365,7 +387,10 @@ window.REGLAS = {
     verde: "Bien",
     amarillo: "Por mejorar",
     rojo: "Urgente",
-    sin_dato: "Sin dato"
+    sin_dato: "Sin dato",
+    // Etiqueta del rojo en temas que no apuran este mes (los que tienen
+    // apura: false). Se pinta igual de rojo, pero no dice "Urgente".
+    rojoSinApuro: "Importante"
   },
 
   // ---------------- Datos de la chacra (no dan puntaje) ----------------
@@ -382,7 +407,11 @@ window.REGLAS = {
       obligatorio: false
     },
     {
+      // mostrar: false = no se pregunta. El plan todavía no usa el distrito
+      // y la página no envía datos a ningún lado; se deja aquí para cuando
+      // sirva de algo (por ejemplo, en la versión 2).
       id: "distrito",
+      mostrar: false,
       tipo: "lista",
       texto: "¿En qué distrito está su chacra?",
       opciones: [
@@ -420,7 +449,9 @@ window.REGLAS = {
       opciones: ["Menos de 1 año", "De 1 a 3 años", "De 4 a 6 años", "Más de 6 años"]
     },
     {
+      // No se pregunta por ahora: el plan no usa esta respuesta.
       id: "ya_produce",
+      mostrar: false,
       tipo: "lista",
       cultivo: "palta",
       texto: "¿Sus paltos ya dieron cosecha?",
@@ -460,6 +491,7 @@ window.REGLAS = {
     },
     {
       id: "p_textura",
+      apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: "todos",
       tema: "Textura del suelo",
       texto: "Prueba del frasco: ¿cómo quedaron las capas de tierra?",
@@ -536,7 +568,9 @@ window.REGLAS = {
       opciones: [
         { t: "Reviso la tierra y riego solo si está seca", c: "verde" },
         { t: "Riego cuando me toca el turno de agua", c: "amarillo" },
-        { t: "Riego siempre los mismos días, sin revisar", c: "rojo" }
+        { t: "Riego siempre los mismos días, sin revisar", c: "rojo" },
+        // Chacras de secano o época de lluvias: no hay riego que revisar.
+        { t: "No riego: mi chacra depende de la lluvia", c: "sin_dato" }
       ],
       prioridad: 2,
       accion:
@@ -572,6 +606,7 @@ window.REGLAS = {
     },
     {
       id: "co_analisis",
+      apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: "todos",
       tema: "Análisis de suelo",
       texto: "¿Alguna vez hizo un análisis de suelo de su chacra?",
@@ -626,6 +661,7 @@ window.REGLAS = {
     },
     {
       id: "pa_plantones",
+      apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: "palta",
       tema: "Origen de los plantones",
       texto: "¿De dónde vienen sus plantones de palta?",
@@ -644,6 +680,10 @@ window.REGLAS = {
     {
       id: "pa_poda",
       cultivo: "palta",
+      // soloSi: la pregunta habla de paltos jóvenes, así que no se hace si
+      // dijo que la mayoría tiene más de 6 años (opción 3 de edad_paltos).
+      // Si dejó la edad en blanco, sí se pregunta.
+      soloSi: { edad_paltos: [0, 1, 2] },
       tema: "Poda de formación",
       texto: "¿Ha podado sus paltos jóvenes para darles forma?",
       opciones: [
@@ -696,6 +736,7 @@ window.REGLAS = {
     },
     {
       id: "ma_distancia",
+      apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: "maiz",
       tema: "Distancia de siembra",
       texto: "¿Cómo define la distancia entre surcos y entre golpes?",
@@ -763,6 +804,7 @@ window.REGLAS = {
     },
     {
       id: "ma_poscosecha",
+      apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: "maiz",
       tema: "Secado y guardado",
       texto: "¿Cómo seca y guarda su maíz después de la cosecha?",
@@ -802,6 +844,7 @@ window.REGLAS = {
       // Vale para maíz y para otros cultivos; al palto no se le pregunta
       // porque es una planta de muchos años.
       id: "co_rotacion",
+      apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: ["maiz", "otro"],
       tema: "Rotación de cultivos",
       texto: "¿Cambia de cultivo en sus terrenos de un año a otro?",
@@ -825,14 +868,31 @@ window.REGLAS = {
     {
       id: "mo_seguir",
       cultivo: "palta",
+      obligatorio: false,
       texto: "¿Piensa seguir cuidando sus paltos el próximo año?",
       opciones: ["Sí, seguro", "No estoy seguro", "Probablemente no"]
     },
     {
       id: "mo_sabe",
       cultivo: "todos",
+      obligatorio: false,
       texto: "¿Siente que sabe qué hacer en su chacra este mes?",
       opciones: ["Sí", "Más o menos", "No"]
+    }
+  ],
+
+  // ---------------- Pruebas caseras opcionales ----------------
+  // Las pruebas caseras toman horas (el hoyo, el frasco) o piden tiras de
+  // pH. Por eso van al final y solo si el productor quiere: con la opción
+  // 0 ve su plan de inmediato; con la 1 pasa a las pruebas.
+  afinar: [
+    {
+      id: "hacer_pruebas",
+      cultivo: "todos",
+      texto: "¿Quiere afinar su plan con pruebas caseras?",
+      ayuda:
+        "Son pruebas sencillas, como un hoyo con agua o un frasco con tierra. Toman unas horas. Puede ver su plan ahora y hacerlas en su próximo chequeo.",
+      opciones: ["Ver mi plan ahora", "Hacer las pruebas primero"]
     }
   ],
 
@@ -845,10 +905,19 @@ window.REGLAS = {
     // Orden: primero los rojos, luego los amarillos; dentro de cada color,
     // por prioridad (1 primero). Los "sin_dato" no generan acción.
     mensajeTodoVerde:
-      "Su chacra está bien encaminada. Repita este chequeo en 30 días para confirmar.",
+      "Su chacra está bien encaminada. Este mes, vigile que siga así:",
+    // Cuántos temas en verde se muestran para vigilar si todo salió bien.
+    vigilarTodoVerde: 2,
+    // Se muestra en el plan si no hizo las pruebas caseras.
+    notaPruebas:
+      "Para un plan más preciso, haga las pruebas caseras en su próximo chequeo.",
     mensajeDerivar:
       "Este punto necesita la revisión de un técnico. Acérquese a la Agencia Agraria de Huari.",
-    recordatorio: "Repita este chequeo en 30 días y compare sus colores.",
+    // {fecha}: 30 días después del chequeo.
+    recordatorio: "Repita este chequeo el {fecha} y compare sus colores.",
+    // Mensaje que el productor se manda a sí mismo (o al hijo, o al
+    // técnico) con el botón "Enviarme mi plan por WhatsApp".
+    tituloPlanWhatsApp: "Mi plan de Chacra Clara ({fecha})",
     // Línea al pie del plan, en letra pequeña. Recuerda que el plan es una
     // orientación general y a quién consultar.
     pieConsulta:
@@ -871,8 +940,10 @@ window.REGLAS = {
     tituloPortada: "¿Cómo está su chacra?",
     inicioQueEs:
       "Responda unas preguntas sobre su cultivo y reciba un plan hecho para su terreno.",
-    inicioDuracion: "Demora unos 20 minutos y no pide su nombre.",
-    inicioSinSenal: "Una vez abierta, funciona sin señal.",
+    inicioQuien:
+      "Hecho en Perú para productores de Huari. Es gratis, no vende nada y no pide su nombre.",
+    inicioDuracion: "Son de 10 a 23 preguntas, según lo que cultive. Unos 10 minutos.",
+    inicioSinSenal: "Gasta pocos datos y, una vez abierta, funciona sin señal.",
     inicioAyuda: "Si quiere, pida ayuda a un hijo o nieto.",
     botonEmpezar: "Empezar el chequeo",
     botonContinuar: "Continuar donde me quedé",
@@ -886,6 +957,7 @@ window.REGLAS = {
     seccionPruebas: "Pruebas caseras",
     seccionPreguntas: "Cómo maneja su chacra",
     seccionMotivacion: "Para terminar",
+    seccionAfinar: "Pruebas caseras (opcionales)",
     opcionNoHice: "No hice la prueba",
     elegirOpcion: "Elija una opción",
     errorObligatorio: "Para seguir, necesita responder esta pregunta.",
@@ -894,6 +966,14 @@ window.REGLAS = {
     tituloPlan: "Su plan",
     fechaPlan: "Chequeo del {fecha}",
     tituloSemaforo: "Cómo está su chacra",
+    // Resumen debajo de "Su plan". {n} es un número.
+    resumenPasos: "{n} pasos para este mes.",
+    resumenUnPaso: "1 paso para este mes.",
+    resumenBien: "Ya hace bien {n} cosas.",
+    resumenUnaBien: "Ya hace bien 1 cosa.",
+    tituloBien: "Lo que ya hace bien",
+    verTodos: "Ver todos los temas ({n})",
+    botonEnviarme: "Enviarme mi plan por WhatsApp",
     tituloAcciones: "Lo más urgente este mes",
     senal30: "En 30 días debería notar:",
     sinAcciones: "No hay acciones urgentes por ahora.",
@@ -1163,14 +1243,21 @@ window.REGLAS = {
   // 2. PASOS DEL CHEQUEO
   // ========================
 
-  // Grupos de pantallas en el orden de la especificación, con el título
-  // de sección que se muestra encima de cada pregunta.
+  // Grupos de pantallas en orden, con el título de sección que se
+  // muestra encima de cada pregunta. Las pruebas caseras van al final:
+  // toman horas, y el productor primero ve si quiere hacerlas ("afinar").
   var GRUPOS = [
     { clave: "datos", lista: R.datos, titulo: T.seccionDatos },
-    { clave: "pruebas", lista: R.pruebas, titulo: T.seccionPruebas },
     { clave: "preguntas", lista: R.preguntas, titulo: T.seccionPreguntas },
-    { clave: "motivacion", lista: R.motivacion, titulo: T.seccionMotivacion }
+    { clave: "motivacion", lista: R.motivacion, titulo: T.seccionMotivacion },
+    { clave: "afinar", lista: R.afinar || [], titulo: T.seccionAfinar },
+    { clave: "pruebas", lista: R.pruebas, titulo: T.seccionPruebas }
   ];
+
+  // ¿Eligió hacer las pruebas caseras? (opción 1 de "hacer_pruebas")
+  function quierePruebas() {
+    return estado.respuestas.hacer_pruebas === 1;
+  }
 
   // Devuelve los cultivos elegidos como claves de reglas.js: ["palta", "maiz"].
   // Si todavía no eligió, devuelve null.
@@ -1188,6 +1275,17 @@ window.REGLAS = {
     // Con los códigos apagados (usarCodigos: false en reglas.js) no se
     // pregunta por el código de quien lo invitó.
     if (item.id === "codigo_invitacion" && !R.usarCodigos) return false;
+    // mostrar: false en reglas.js = la pregunta existe pero no se hace.
+    if (item.mostrar === false) return false;
+    // soloSi: { otraPregunta: [opciones] }. Si la otra pregunta tiene
+    // respuesta y no es una de esas opciones, esta no se hace. Si la dejó
+    // en blanco, sí se hace (no sabemos).
+    if (item.soloSi) {
+      for (var clave in item.soloSi) {
+        var respuesta = estado.respuestas[clave];
+        if (typeof respuesta === "number" && item.soloSi[clave].indexOf(respuesta) === -1) return false;
+      }
+    }
     if (!item.cultivo || item.cultivo === "todos") return true;
     var cultivos = cultivosElegidos();
     if (cultivos === null) return true;
@@ -1208,6 +1306,8 @@ window.REGLAS = {
   function construirPasos() {
     var pasos = [];
     GRUPOS.forEach(function (grupo) {
+      // Las pruebas caseras solo si dijo que quiere hacerlas.
+      if (grupo.clave === "pruebas" && !quierePruebas()) return;
       grupo.lista.forEach(function (def) {
         if (aplica(def)) pasos.push({ id: def.id, grupo: grupo, def: def });
       });
@@ -1242,6 +1342,8 @@ window.REGLAS = {
   // respuesta no hay color en el semáforo (en las pruebas existe la
   // opción "No hice la prueba", así que nunca se queda atascado).
   function esObligatorio(paso) {
+    // reglas.js puede hacer opcional cualquier pregunta (obligatorio: false).
+    if (paso.def.obligatorio === false) return false;
     return paso.grupo.clave === "datos" ? paso.def.obligatorio === true : true;
   }
 
@@ -1326,7 +1428,7 @@ window.REGLAS = {
       }, op.mini ? null : [
         op.etiquetas ? icono(f.color) : null,
         f.tema ? el("span", { class: "tema", texto: f.tema }) : null,
-        op.etiquetas ? el("span", { class: "etiqueta", texto: R.etiquetas[f.color] }) : null
+        op.etiquetas ? el("span", { class: "etiqueta", texto: f.etiqueta || R.etiquetas[f.color] }) : null
       ]);
     }));
     return el("div", { class: "manta-marco" }, [
@@ -1358,6 +1460,10 @@ window.REGLAS = {
       pie = [el("button", { type: "button", class: "boton sobre-anil",
         texto: T.botonEmpezar, onclick: empezarDeNuevo })];
     }
+    // Debajo del botón: quién lo hizo y que es gratis, cuánto demora y
+    // que gasta pocos datos. Es lo primero que pregunta un productor que
+    // desconfía.
+    if (T.inicioQuien) pie.push(el("p", { class: "datos", texto: T.inicioQuien }));
     pie.push(el("p", { class: "datos", texto: T.inicioDuracion + " " + T.inicioSinSenal }));
 
     var ejemplo = manta(MANTA_EJEMPLO.map(function (c, i) {
@@ -1482,6 +1588,15 @@ window.REGLAS = {
       ])]))
     ]);
     mostrar(barra(textoAvance).concat([tejido, formulario]));
+
+    // Una respuesta puede cambiar cuántas pantallas faltan (por ejemplo,
+    // "Ver mi plan ahora" o "Hacer las pruebas primero"). Por eso, en cada
+    // cambio se vuelve a ver si esta es la última y se ajusta el botón.
+    formulario.addEventListener("change", function () {
+      var ahora = construirPasos();
+      var boton = formulario.querySelector("button[type=submit]");
+      boton.textContent = posicionEn(ahora, paso.id) === ahora.length - 1 ? T.botonVerPlan : T.botonSiguiente;
+    });
   }
 
   // Título de la pregunta (31 px). Si no es obligatoria, lo dice debajo.
@@ -1650,8 +1765,23 @@ window.REGLAS = {
   // en reglas.js. Los "sin_dato" y los verdes no generan acción.
   // Orden de urgencia entre dos temas: color, luego prioridad, luego el
   // orden en que aparecen en reglas.js.
+  // Un rojo que no apura (apura: false en reglas.js, su acción es para la
+  // próxima siembra o campaña) va después de los rojos que sí apuran y
+  // antes de los amarillos.
+  function gravedadDe(tema) {
+    if (tema.color === "rojo" && tema.def.apura === false) return 0.5;
+    return GRAVEDAD[tema.color];
+  }
+
+  // Etiqueta del veredicto de un tema: "Urgente" solo si apura; si no,
+  // el rojo dice "Importante" (etiquetas.rojoSinApuro en reglas.js).
+  function etiquetaDe(color, def) {
+    if (color === "rojo" && def && def.apura === false && R.etiquetas.rojoSinApuro) return R.etiquetas.rojoSinApuro;
+    return R.etiquetas[color];
+  }
+
   function porUrgencia(a, b) {
-    return (GRAVEDAD[a.color] - GRAVEDAD[b.color]) ||
+    return (gravedadDe(a) - gravedadDe(b)) ||
            ((a.def.prioridad || 99) - (b.def.prioridad || 99)) ||
            (a.orden - b.orden);
   }
@@ -1720,9 +1850,14 @@ window.REGLAS = {
     return resultado;
   }
 
+  // Busca la definición de una prueba o pregunta por su id.
+  function defDe(id) {
+    return buscarPorId(R.pruebas, id) || buscarPorId(R.preguntas, id);
+  }
+
   // Busca el nombre corto (tema) de una prueba o pregunta por su id.
   function temaDe(id) {
-    var def = buscarPorId(R.pruebas, id) || buscarPorId(R.preguntas, id);
+    var def = defDe(id);
     return def ? nombreTema(def) : id;
   }
 
@@ -1789,13 +1924,27 @@ window.REGLAS = {
   }
 
   // ---------- 4. Pantalla del plan ----------
+  // Orden pensado para el productor: primero lo que tiene que hacer este
+  // mes, después lo que ya hace bien, y la lista completa de temas al
+  // final, cerrada (se abre si quiere verla). Así no se siente regañado
+  // antes de ver algo útil.
   function mostrarPlan(chequeo, temas) {
-    // Resumen del encabezado: cuántos temas hay de cada veredicto, con las
-    // etiquetas de reglas.js. Ejemplo: "2 Urgente, 3 Por mejorar, 9 Bien".
-    var cuenta = {};
-    temas.forEach(function (t) { cuenta[t.color] = (cuenta[t.color] || 0) + 1; });
-    var resumen = ["rojo", "amarillo", "verde", "sin_dato"].filter(function (c) { return cuenta[c]; })
-      .map(function (c) { return cuenta[c] + " " + R.etiquetas[c]; }).join(", ");
+    var acciones = elegirAcciones(temas);
+    var todoVerde = temas.length > 0 && temas.every(function (t) { return t.color === "verde"; });
+    // Lo que ya hace bien, en el orden de importancia de reglas.js.
+    var bien = temas.filter(function (t) { return t.color === "verde"; })
+      .sort(function (a, b) { return ((a.def.prioridad || 99) - (b.def.prioridad || 99)) || (a.orden - b.orden); });
+    // En la lista completa no van los "sin dato": no dicen nada al productor.
+    var conColor = temas.filter(function (t) { return t.color !== "sin_dato"; });
+
+    // Resumen del encabezado, en positivo: "3 pasos para este mes. Ya hace bien 5 cosas."
+    var resumen = [];
+    if (acciones.length) {
+      resumen.push(acciones.length === 1 ? T.resumenUnPaso : rellenar(T.resumenPasos, { n: acciones.length }));
+    }
+    if (bien.length) {
+      resumen.push(bien.length === 1 ? T.resumenUnaBien : rellenar(T.resumenBien, { n: bien.length }));
+    }
 
     var nodos = [
       el("div", { class: "plan-cab" }, cont(null, [
@@ -1804,26 +1953,29 @@ window.REGLAS = {
           el("span", { texto: fechaLarga(chequeo.fecha) })
         ]),
         titulo(T.tituloPlan),
-        el("p", { texto: resumen })
+        resumen.length ? el("p", { texto: resumen.join(" ") }) : null
       ])),
       el("div", { class: "cenefa" })
     ];
-    // La manta completa: lo primero que salta a la vista. Cada franja con
-    // su ícono, el nombre del tema y la etiqueta. Se teje al aparecer.
-    // En laptop va a la izquierda y se queda fija mientras se leen los pasos.
-    var columnas = cont("plan-cols", el("section", { class: "bloque col-manta" }, [
-      el("h2", { texto: T.tituloSemaforo }),
-      manta(temas.map(function (t) { return { color: t.color, tema: nombreTema(t.def) }; }),
-        { tejer: true, etiquetas: true })
-    ]));
-    nodos.push(columnas);
 
-    // Acciones urgentes, numeradas en el orden en que conviene hacerlas.
-    var acciones = elegirAcciones(temas);
-    var todoVerde = temas.length > 0 && temas.every(function (t) { return t.color === "verde"; });
+    // Columna principal: las acciones del mes (o, si todo salió verde,
+    // qué vigilar este mes).
     var bloqueAcciones = el("section", { class: "bloque col-pasos" }, el("h2", { texto: T.tituloAcciones }));
     if (todoVerde) {
-      agregar(bloqueAcciones, el("p", { class: "todo-verde", texto: R.plan.mensajeTodoVerde }));
+      var vigilar = paraVigilar(bien);
+      agregar(bloqueAcciones, [
+        el("p", { class: "todo-verde", texto: R.plan.mensajeTodoVerde }),
+        el("ol", { class: "pasos" }, vigilar.map(function (t, i) {
+          return el("li", { class: "paso" }, [
+            el("span", { class: "num", "aria-hidden": "true", texto: String(i + 1) }),
+            el("div", null, [
+              ficha("verde", nombreTema(t.def), true),
+              // La misma pregunta del chequeo, para que la revise este mes.
+              el("h3", { texto: t.def.texto })
+            ])
+          ]);
+        }))
+      ]);
     } else if (!acciones.length) {
       agregar(bloqueAcciones, el("p", { class: "sin-acciones", texto: T.sinAcciones }));
     } else {
@@ -1839,7 +1991,38 @@ window.REGLAS = {
         ]);
       })));
     }
-    agregar(columnas, bloqueAcciones);
+    // Enviarse el plan por WhatsApp: el productor lo guarda en su chat o
+    // se lo manda al hijo o al técnico. Va justo debajo de las acciones.
+    agregar(bloqueAcciones, el("a", { class: "boton enviarme no-imprimir",
+      href: enlacePlanWhatsApp(chequeo, acciones, todoVerde ? paraVigilar(bien) : null),
+      target: "_blank", rel: "noopener" }, [icono("compartir"), T.botonEnviarme]));
+
+    // Columna secundaria: lo que ya hace bien y, cerrada, la lista completa.
+    var columnaTemas = el("section", { class: "bloque col-manta" });
+    if (bien.length && !todoVerde) {
+      agregar(columnaTemas, [
+        el("h2", { texto: T.tituloBien }),
+        el("ul", { class: "bien" }, bien.map(function (t) {
+          return el("li", null, ficha("verde", nombreTema(t.def), true));
+        }))
+      ]);
+    }
+    if (conColor.length) {
+      agregar(columnaTemas, el("details", { class: "todos-temas" }, [
+        el("summary", { texto: rellenar(T.verTodos, { n: conColor.length }) }),
+        manta(conColor.map(function (t) {
+          return { color: t.color, tema: nombreTema(t.def), etiqueta: etiquetaDe(t.color, t.def) };
+        }), { etiquetas: true })
+      ]));
+    }
+    nodos.push(cont("plan-cols", [bloqueAcciones, columnaTemas]));
+
+    // Cierre: cuándo repetir el chequeo y, si no hizo las pruebas, que
+    // puede hacerlas la próxima vez.
+    nodos.push(cont("cierre notas", [
+      el("p", { class: "recordatorio", texto: rellenar(R.plan.recordatorio, { fecha: fechaLarga(en30Dias(chequeo.fecha)) }) }),
+      !quierePruebas() && R.plan.notaPruebas ? el("p", { texto: R.plan.notaPruebas }) : null
+    ]));
 
     // Banda añil con el código propio y el botón de compartir
     // (en laptop: el código a la izquierda, el botón a la derecha).
@@ -1859,12 +2042,11 @@ window.REGLAS = {
         target: "_blank", rel: "noopener" }, [icono("compartir"), T.botonCompartir])
     ])));
 
-    // Cierre: guardar, recordatorio de los 30 días y empezar otro chequeo.
-    nodos.push(cont("cierre", [
-      el("button", { type: "button", class: "boton linea no-imprimir", texto: T.botonGuardar,
+    // Botones secundarios: imprimir (o guardar como PDF) y empezar otro.
+    nodos.push(cont("cierre botones-fin no-imprimir", [
+      el("button", { type: "button", class: "boton linea", texto: T.botonGuardar,
         onclick: function () { window.print(); } }),
-      el("p", { texto: R.plan.recordatorio }),
-      el("button", { type: "button", class: "boton linea no-imprimir", texto: T.botonNuevoChequeo,
+      el("button", { type: "button", class: "boton linea", texto: T.botonNuevoChequeo,
         onclick: function () { estado = nuevoEstado(); mostrarInicio(); } })
     ]));
     // Al pie, en letra pequeña: el plan es una orientación general y a
@@ -1875,6 +2057,42 @@ window.REGLAS = {
     }
 
     mostrar(nodos, true, "plan");
+  }
+
+  // Si todo salió verde: los temas más importantes para vigilar este mes.
+  // Solo preguntas de manejo (las pruebas caseras no se repiten cada mes).
+  function paraVigilar(bien) {
+    return bien.filter(function (t) { return buscarPorId(R.preguntas, t.def.id); })
+      .slice(0, R.plan.vigilarTodoVerde || 2);
+  }
+
+  // Fecha 30 días después de otra (para el recordatorio).
+  function en30Dias(iso) {
+    var fecha = new Date(iso);
+    fecha.setDate(fecha.getDate() + 30);
+    return fecha.toISOString();
+  }
+
+  // Enlace de WhatsApp con el plan escrito, para mandárselo a uno mismo,
+  // al hijo o al técnico. WhatsApp pide elegir a quién mandarlo.
+  //   vigilar: si todo salió verde, los temas a vigilar este mes.
+  function enlacePlanWhatsApp(chequeo, acciones, vigilar) {
+    var lineas = [rellenar(R.plan.tituloPlanWhatsApp, { fecha: fechaLarga(chequeo.fecha) }), ""];
+    if (vigilar) {
+      lineas.push(R.plan.mensajeTodoVerde);
+      vigilar.forEach(function (t, i) { lineas.push((i + 1) + ". " + nombreTema(t.def) + ": " + t.def.texto); });
+      lineas.push("");
+    } else {
+      acciones.forEach(function (a, i) {
+        lineas.push((i + 1) + ". " + nombreTema(a.def) + ": " + textoAccion(a.def));
+        lineas.push(T.senal30 + " " + a.def.senal30);
+        if (a.def.derivar) lineas.push(R.plan.mensajeDerivar);
+        lineas.push("");
+      });
+    }
+    lineas.push(rellenar(R.plan.recordatorio, { fecha: fechaLarga(en30Dias(chequeo.fecha)) }));
+    lineas.push(T.enlacePublico || window.location.href.split(/[?#]/)[0]);
+    return "https://wa.me/?text=" + encodeURIComponent(lineas.join("\n"));
   }
 
   // Ficha pequeña con el color de un veredicto y un texto (el tema o la
@@ -1905,8 +2123,8 @@ window.REGLAS = {
         items.length ? el("ul", { class: "cambios" }, items.map(function (c) {
           return el("li", null, rellenarNodos(plantilla, {
             tema: el("b", { texto: temaDe(c.id) }),
-            antes: ficha(c.antes, R.etiquetas[c.antes]),
-            ahora: ficha(c.ahora, R.etiquetas[c.ahora])
+            antes: ficha(c.antes, etiquetaDe(c.antes, defDe(c.id))),
+            ahora: ficha(c.ahora, etiquetaDe(c.ahora, defDe(c.id)))
           }));
         })) : el("p", { class: "nada", texto: T.ninguno })
       ];
@@ -1965,6 +2183,13 @@ window.REGLAS = {
     aviso.firstChild.textContent = R.avisoPrueba;
     aviso.hidden = false;
   }
+
+  // Al imprimir (o guardar como PDF) se abre la lista completa de temas,
+  // para que salga en el papel.
+  window.addEventListener("beforeprint", function () {
+    var listas = document.querySelectorAll("details");
+    for (var i = 0; i < listas.length; i++) listas[i].open = true;
+  });
 
   // Primera pantalla. Sin mover el foco, para no saltar al abrir la página.
   mostrarInicio(false);

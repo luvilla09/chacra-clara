@@ -10,7 +10,7 @@
 // "chacra-clara-v2"): así los celulares borran la copia vieja.
 // =====================================================================
 
-var CACHE = "chacra-clara-v3";
+var CACHE = "chacra-clara-v4";
 
 // Lo que se guarda. Con publicar.js todo va dentro de index.html: basta
 // con la página. "./" es la carpeta donde está la página: el servidor
