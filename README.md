@@ -1,6 +1,6 @@
 # Chacra Clara
 
-Chequeo de chacra para productores de palta, maíz y otros cultivos de la provincia de Huari (Áncash).
+Chequeo de chacra para productores de la provincia de Huari (Áncash): palta, maíz y otros cultivos.
 
 Página publicada: https://luvilla09.github.io/chacra-clara/
 
