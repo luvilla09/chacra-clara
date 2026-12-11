@@ -10,7 +10,7 @@
 // "chacra-clara-v2"): así los celulares borran la copia vieja.
 // =====================================================================
 
-var CACHE = "chacra-clara-v2";
+var CACHE = "chacra-clara-v3";
 
 // Lo que se guarda. Con publicar.js todo va dentro de index.html: basta
 // con la página. "./" es la carpeta donde está la página: el servidor
@@ -45,12 +45,23 @@ self.addEventListener("activate", function (evento) {
 self.addEventListener("fetch", function (evento) {
   var pedido = evento.request;
   if (pedido.mode !== "navigate" || pedido.method !== "GET") return;
+  // Solo la página misma: la carpeta o index.html (con o sin "?ref=...").
+  // Si alguien abre directo otro archivo (la imagen para compartir, el
+  // manifiesto), va a internet como siempre. Antes se guardaba ESE archivo
+  // como si fuera la página, y la portada pasaba a mostrar la imagen.
+  var carpeta = new URL(self.registration.scope).pathname;
+  var ruta = new URL(pedido.url).pathname;
+  if (ruta !== carpeta && ruta !== carpeta + "index.html") return;
 
   evento.respondWith(
     caches.open(CACHE).then(function (cache) {
       return cache.match(PAGINA).then(function (guardada) {
         var deRed = fetch(pedido).then(function (respuesta) {
-          if (respuesta && respuesta.ok) cache.put(PAGINA, respuesta.clone());
+          // Se guarda solo si de verdad llegó una página (HTML).
+          var tipo = (respuesta && respuesta.headers.get("content-type")) || "";
+          if (respuesta && respuesta.ok && tipo.indexOf("text/html") !== -1) {
+            cache.put(PAGINA, respuesta.clone());
+          }
           return respuesta;
         });
         if (!guardada) return deRed;          // aún sin copia: ir a la red
