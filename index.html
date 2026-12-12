@@ -378,6 +378,13 @@ window.REGLAS = {
   // "Código de quien lo invitó", no muestra "Su código" en el plan y el
   // mensaje de WhatsApp va sin código. Para volver a activarlos: true.
   usarCodigos: false,
+  // Envío de respuestas a una hoja de cálculo (Google Sheets).
+  // Pegue aquí, entre las comillas, la dirección de la aplicación web de
+  // Apps Script (termina en /exec). Mientras esté vacía no se envía nada:
+  // los chequeos con permiso quedan guardados en ese celular y se envían
+  // apenas haya dirección y el celular vuelva a abrir la página con señal.
+  // Solo se envía si el productor respondió "Sí, acepto" en permiso_envio.
+  urlEnvio: "",
   zona: "Provincia de Huari, Áncash",
   avisoPrueba:
     "Versión de prueba. Las recomendaciones todavía no han sido revisadas por un ingeniero agrónomo.",
@@ -401,24 +408,40 @@ window.REGLAS = {
       // Es opcional: sin marcarla igual se ve el plan, pero no se guarda
       // nada en el celular (ni el avance ni el chequeo para comparar).
       texto:
-        "Guardar mis respuestas solo en este celular, sin mi nombre, para continuar después y comparar en 30 días.",
+        "Guardar mis respuestas en este celular para continuar después y comparar en 30 días.",
       ayuda:
         "Si no la marca, igual recibe su plan, pero no se guarda nada.",
       obligatorio: false
     },
     {
-      // mostrar: false = no se pregunta. El plan todavía no usa el distrito
-      // y la página no envía datos a ningún lado; se deja aquí para cuando
-      // sirva de algo (por ejemplo, en la versión 2).
+      // El productor escribe su nombre. Solo sale del celular si da
+      // permiso en permiso_envio. Para que sea obligatorio: true.
+      id: "nombre",
+      tipo: "texto",
+      palabras: true, // el teclado pone mayúscula al inicio de cada palabra
+      texto: "¿Cuál es su nombre y apellido?",
+      maximo: 60,
+      obligatorio: false
+    },
+    {
+      // El productor escribe su distrito (antes era una lista oculta).
       id: "distrito",
-      mostrar: false,
+      tipo: "texto",
+      palabras: true,
+      texto: "¿De qué distrito es?",
+      ayuda: "Escríbalo, por ejemplo: Huari, San Marcos o Chavín de Huántar.",
+      maximo: 40,
+      obligatorio: false
+    },
+    {
+      // Permiso para enviar las respuestas a la hoja de cálculo (urlEnvio).
+      // La primera opción (0) es el sí. Si dice que no, no se envía nada.
+      id: "permiso_envio",
       tipo: "lista",
-      texto: "¿En qué distrito está su chacra?",
-      opciones: [
-        "Huari", "Anra", "Cajay", "Chavín de Huántar", "Huacachi", "Huacchis",
-        "Huachis", "Huántar", "Masin", "Paucas", "Ponto", "Rahuapampa",
-        "Rapayán", "San Marcos", "San Pedro de Chaná", "Uco", "Otro"
-      ]
+      texto: "¿Acepta que sus respuestas, con su nombre y distrito, se envíen al equipo de Chacra Clara?",
+      ayuda: "Las usamos solo para mejorar la página y conocer mejor las chacras de Huari. No se comparten con nadie más ni se venden. Si dice que no, igual recibe su plan y no se envía nada.",
+      opciones: ["Sí, acepto", "No, prefiero que no"],
+      obligatorio: true
     },
     {
       id: "cultivos",
@@ -965,8 +988,8 @@ window.REGLAS = {
     inicioQueEs:
       "Responda unas preguntas sobre su cultivo y reciba un plan hecho para su terreno.",
     inicioQuien:
-      "Hecho en Perú para productores de Huari. Es gratis, no vende nada y no pide su nombre.",
-    inicioDuracion: "Son de 11 a 25 preguntas, según lo que cultive. Unos 10 minutos.",
+      "Hecho en Perú para productores de Huari. Es gratis y no vende nada.",
+    inicioDuracion: "Son de 14 a 28 preguntas, según lo que cultive. Unos 10 minutos.",
     inicioSinSenal: "Gasta pocos datos y, una vez abierta, funciona sin señal.",
     inicioAyuda: "Si quiere, pida ayuda a un hijo o nieto.",
     botonEmpezar: "Empezar el chequeo",
@@ -1057,7 +1080,7 @@ window.REGLAS = {
     progreso: "chacraClara.progreso",   // chequeo a medio hacer
     historial: "chacraClara.historial", // chequeos terminados, con fecha
     codigo: "chacraClara.codigoPropio", // código propio del productor
-    cola: "chacraClara.colaEnvio"       // envíos pendientes (para la versión 2)
+    cola: "chacraClara.colaEnvio"       // chequeos con permiso que faltan enviar
   };
 
   // Estado del chequeo en curso: las respuestas y en qué pantalla estamos.
@@ -1222,13 +1245,100 @@ window.REGLAS = {
     escribir(CLAVES.historial, historial);
   }
 
-  // Cola de envíos. En la versión 1 solo guarda el chequeo en el celular.
-  // La versión 2 leerá esta cola y mandará cada chequeo a una hoja de
-  // cálculo cuando haya internet; por eso ya existe esta función.
+  // Cola de envíos. Si el productor dio permiso (permiso_envio = "Sí,
+  // acepto"), el chequeo se convierte en una fila de la hoja de cálculo y
+  // se guarda en el celular hasta que se pueda enviar. Esta cola se guarda
+  // aunque no haya marcado la casilla de guardar: el permiso de envío ya
+  // dice que sus respuestas pueden salir del celular. Sin permiso, nada.
+  function hayPermisoEnvio() {
+    return estado.respuestas.permiso_envio === 0;
+  }
+
+  function leerCola() { return leer(CLAVES.cola, []); }
+
+  function escribirCola(cola) {
+    try {
+      if (cola.length) window.localStorage.setItem(CLAVES.cola, JSON.stringify(cola));
+      else window.localStorage.removeItem(CLAVES.cola);
+    } catch (e) { /* sin espacio: se intenta enviar igual */ }
+  }
+
   function encolarEnvio(chequeo) {
-    var cola = leer(CLAVES.cola, []);
-    cola.push({ chequeo: chequeo, encolado: new Date().toISOString(), enviado: false });
-    escribir(CLAVES.cola, cola);
+    if (!hayPermisoEnvio()) return;
+    var cola = leerCola();
+    cola.push(filaParaEnviar(chequeo));
+    escribirCola(cola);
+    enviarPendientes();
+  }
+
+  // Nombre de la columna de cada pregunta en la hoja. Es fijo (no depende
+  // de qué cultivos marcó) para que cada tema caiga siempre en la misma
+  // columna: "Abonamiento y fertilización", "Poda de formación (Palta)".
+  function columnaDe(def) {
+    var base = def.tema || def.texto;
+    if (typeof def.cultivo !== "string" || def.cultivo === "todos") return base;
+    var opciones = buscarPorId(R.datos, "cultivos").opciones;
+    for (var i = 0; i < opciones.length; i++) {
+      if (normalizar(opciones[i]) === def.cultivo) return base + " (" + opciones[i] + ")";
+    }
+    return base;
+  }
+
+  // Una fila para la hoja: datos del productor y, por cada pregunta
+  // respondida, el texto de la respuesta (y su color, en otra columna).
+  var NO_VAN_EN_FILA = ["consentimiento", "permiso_envio", "nombre", "distrito",
+    "cultivos", "cultivo_otro", "codigo_invitacion"];
+  function filaParaEnviar(chequeo) {
+    var r = chequeo.respuestas;
+    var opcionesCultivo = buscarPorId(R.datos, "cultivos").opciones;
+    var fila = {
+      id: chequeo.fecha + "-" + Math.random().toString(36).slice(2, 8),
+      fecha: chequeo.fecha,
+      version: chequeo.versionReglas,
+      nombre: r.nombre || "",
+      distrito: r.distrito || "",
+      cultivos: (r.cultivos || []).map(function (i) { return opcionesCultivo[i]; }).join(", "),
+      otros_cultivos: otrosCultivos().join(", ")
+    };
+    construirPasos().forEach(function (paso) {
+      if (NO_VAN_EN_FILA.indexOf(paso.id) !== -1) return;
+      var valor = r[paso.id];
+      if (typeof valor !== "number") return;
+      var opcion = opcionesDe(paso.def, paso.grupo.clave)[valor];
+      if (!opcion) return;
+      var columna = columnaDe(paso.def);
+      fila[columna] = opcion.t;
+      if (opcion.c) fila["Color: " + columna] = opcion.c;
+    });
+    return fila;
+  }
+
+  // Envía, de una en una, las filas que esperan en la cola. Si no hay
+  // dirección (urlEnvio vacía) o no hay señal, no hace nada: se intenta
+  // otra vez al abrir la página y cuando vuelve la señal. El envío es
+  // "text/plain" y sin respuesta legible (no-cors), que es lo que acepta
+  // Apps Script desde otra página.
+  var enviando = false;
+  function enviarPendientes() {
+    if (enviando || !R.urlEnvio || !window.fetch) return;
+    if (navigator.onLine === false) return;
+    var cola = leerCola();
+    if (!cola.length) return;
+    enviando = true;
+    var fila = cola[0];
+    window.fetch(R.urlEnvio, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(fila)
+    }).then(function () {
+      // Llegó: se quita de la cola (por id, por si cambió mientras tanto).
+      escribirCola(leerCola().filter(function (f) { return f.id !== fila.id; }));
+      enviando = false;
+      enviarPendientes();
+    }, function () {
+      enviando = false; // sin señal: queda para la próxima
+    });
   }
 
   // Devuelve el código propio del productor (tipo HUA-7K2Q). Se crea una
@@ -1675,7 +1785,7 @@ window.REGLAS = {
     if (tipo === "texto") {
       var esCodigo = id === "codigo_invitacion";
       var caja = el("input", { type: "text", id: "campo-" + id, value: valor || "",
-        autocomplete: "off", autocapitalize: esCodigo ? "characters" : "sentences",
+        autocomplete: "off", autocapitalize: esCodigo ? "characters" : (def.palabras ? "words" : "sentences"),
         maxlength: String(def.maximo || 20) });
       caja.addEventListener("input", function () { cambio(caja.value.trim()); });
       return [tituloPregunta(paso, el("label", { for: "campo-" + id, texto: def.texto })), caja];
@@ -2217,6 +2327,11 @@ window.REGLAS = {
 
   // Primera pantalla. Sin mover el foco, para no saltar al abrir la página.
   mostrarInicio(false);
+
+  // Envíos que quedaron pendientes en este celular: al abrir la página y
+  // cada vez que vuelve la señal.
+  enviarPendientes();
+  window.addEventListener("online", enviarPendientes);
 
   // Con teclado: 1, 2, 3... eligen la respuesta de ese número y Enter
   // avanza. No actúa mientras se escribe en la caja de texto o se elige en
