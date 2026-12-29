@@ -33,7 +33,7 @@
   <style>
 /* Chacra Clara (base: prototipo-diseno.html v4). Una sola interfaz:
    celular de base; los @media (min-width) solo reacomodan para tablet y
-   laptop. Letra del celular, en rem; sin gap. Máx. 17 KB. */
+   laptop. Letra del celular, en rem; sin gap. Máx. 19 KB. */
 /* Verde, ámbar y rojo: solo veredictos */
 :root{--anil:#1B2A7A;--anil-claro:#E4E8FB;--blanco:#FFF;--negro:#000;--verde:#177A3B;--ambar:#F5B400;--rojo:#C62828;--gris:#E6E6E6;--fuente:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -113,6 +113,19 @@ body.pantalla-portada{background:var(--anil)}
 .rubro svg{width:26px;height:26px;margin-right:8px}
 .pregunta{font-size:1.9375rem;line-height:1.1;font-weight:900;letter-spacing:-.02em}
 .ayuda{font-size:1.0625rem;margin-top:12px;max-width:28em}
+/* Prueba casera: nombre, pasos con dibujo y, abajo, la pregunta.
+   Los tres textos miden lo mismo: --prueba */
+.prueba{--prueba:1.5rem}
+.prueba .pregunta,.guia{font-size:var(--prueba);line-height:1.2}
+.guia{list-style:none;margin:0;padding:0}
+.guia li{margin-top:18px}
+.guia p{display:flex}
+.guia b{flex:none;width:1.25em;font-weight:900;color:var(--anil)}
+.dibujo{width:100%;max-width:340px;height:auto;margin-bottom:10px}
+/* Dibujo en una respuesta: fondo blanco, para que se vea al elegirla */
+.opcion .dibujo{width:64px;height:76px;margin:0 14px 0 0;padding:3px;background:var(--blanco);border-radius:2px;visibility:visible}
+.prueba .respuestas{border-top:2px solid var(--negro);margin-top:28px;padding-top:22px}
+.prueba fieldset{margin-top:18px}
 .nota-campo{display:block;font-size:1rem;font-weight:400;letter-spacing:0;margin-top:6px}
 .etiqueta-extra{display:block;font-size:1rem;font-weight:700;margin:16px 0 6px}
 /* Campo real oculto (teclado) */
@@ -214,6 +227,9 @@ select,input[type=text]{width:100%;min-height:68px;padding:12px 16px;border:2px 
 .tendida .franja.v-rojo{min-height:52px;font-size:1.0625rem}
 .cuerpo{padding-top:36px;padding-bottom:36px}
 .pregunta{font-size:2.375rem}
+.prueba{--prueba:1.625rem}
+.guia li{display:flex;align-items:center;margin-top:22px}
+.dibujo{width:270px;flex:none;margin:0 28px 0 0}
 .fichas{max-width:520px}
 .fichas label ~ label{margin-left:12px}
 .ficha{font-size:1.25rem;padding:18px 10px 14px}
@@ -240,6 +256,18 @@ select,input[type=text]{width:100%;min-height:68px;padding:12px 16px;border:2px 
 .respuestas{margin-top:0}
 .pregunta{font-size:2.875rem}
 .ayuda{font-size:1.1875rem}
+/* Prueba: pasos en fila arriba; pregunta y respuestas (2 x 2) abajo */
+.prueba{flex-direction:column;align-items:stretch;padding-top:32px;padding-bottom:40px}
+.prueba .enunciado{width:100%;padding-right:0}
+.guia{display:flex}
+.guia li{display:block;flex:1;margin-top:16px}
+.guia li + li{margin-left:32px}
+.dibujo{width:100%;max-width:none;margin:0 0 12px}
+.prueba .opciones{flex-direction:row;flex-wrap:wrap}
+.prueba .opcion{width:calc(50% - 6px)}
+.prueba .opciones label:nth-of-type(even){margin:0 0 0 12px}
+.prueba .opciones label:nth-of-type(n+3){margin-top:12px}
+.prueba .acciones-pie .boton{flex:none;width:calc(50% - 6px);margin-left:auto}
 .fichas{max-width:none}
 /* Plan: la manta queda fija a la izquierda */
 .plan-cab{padding:28px 0 40px}
@@ -318,6 +346,25 @@ body{min-height:0}
     <symbol id="icono-maiz" viewBox="0 0 96 96"><path d="M48 6c-10 0-16 13-16 32s6 32 16 32 16-13 16-32S58 6 48 6z" fill="none" stroke="currentColor" stroke-width="5"/><g fill="currentColor"><circle cx="42" cy="20" r="3.4"/><circle cx="54" cy="20" r="3.4"/><circle cx="40" cy="32" r="3.4"/><circle cx="48" cy="29" r="3.4"/><circle cx="56" cy="32" r="3.4"/><circle cx="40" cy="44" r="3.4"/><circle cx="48" cy="41" r="3.4"/><circle cx="56" cy="44" r="3.4"/><circle cx="48" cy="53" r="3.4"/></g><path d="M48 90C30 88 16 72 18 46c14 4 26 20 30 44zM48 90c18-2 32-18 30-44-14 4-26 20-30 44z" fill="currentColor"/></symbol>
     <!-- "Otro": un brote con dos hojas -->
     <symbol id="icono-otro" viewBox="0 0 96 96"><path d="M48 90V46" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M48 54C48 36 36 24 14 24c0 20 12 32 34 30z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M48 46C48 28 60 14 82 14c0 20-12 34-34 32z" fill="currentColor"/></symbol>
+    <!--
+      Dibujos de las pruebas caseras (reglas.js los llama por su nombre:
+      dibujo: "hoyo-1"). Van aquí mismo, sin archivos ni enlaces, para que se
+      vean sin señal. Colores: añil, tierra (#C49A6C) y agua (#9FB0F2); nunca
+      verde, ámbar ni rojo, que son solo para los resultados.
+    -->
+    <symbol id="dibujo-hoyo-1" viewBox="0 0 280 160"><path d="M0 62h104v72h72V62h104v98H0z" fill="#C49A6C"/><path d="M196 62c6-20 18-26 30-26s26 8 32 26z" fill="#C49A6C" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M0 62h104v72h72V62h104" fill="none" stroke="#000" stroke-width="3"/><g fill="#7A4E2A"><circle cx="24" cy="92" r="3"/><circle cx="62" cy="118" r="3"/><circle cx="84" cy="84" r="3"/><circle cx="34" cy="142" r="3"/><circle cx="206" cy="90" r="3"/><circle cx="250" cy="112" r="3"/><circle cx="214" cy="138" r="3"/><circle cx="128" cy="148" r="3"/></g><path d="M44 62V34" stroke="#1B2A7A" stroke-width="5"/><path d="M44 46C44 30 34 22 16 22c0 16 10 26 28 24zM44 38c0-16 10-26 28-26 0 18-12 28-28 26z" fill="#1B2A7A"/><path d="M260 12l-24 28" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M251 5l17 14" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M228 32l17 13c-2 13-12 21-24 22-3-13-1-26 7-35z" fill="#FFF" stroke="#000" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#1B2A7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M107 48h66M113 42l-6 6 6 6M167 42l6 6-6 6"/><path d="M118 68v60M112 74l6-6 6 6M112 122l6 6 6-6"/></g><g fill="#1B2A7A" font-size="17" font-weight="700" text-anchor="middle"><text x="140" y="37">30 cm</text><text x="150" y="104" font-size="16">30 cm</text></g></symbol>
+    <symbol id="dibujo-hoyo-2" viewBox="0 0 280 160"><path d="M0 62h104v64h72V62h104v98H0z" fill="#C49A6C"/><path d="M104 70h72v56h-72z" fill="#9FB0F2"/><path d="M166 30c-16 4-24 16-24 42h12c0-20 6-30 18-34z" fill="#9FB0F2" stroke="#1B2A7A" stroke-width="2.5" stroke-linejoin="round"/><path d="M106 72c8-5 14-5 22 0s14 5 22 0 14-5 24 0" fill="none" stroke="#1B2A7A" stroke-width="3"/><path d="M0 62h104v64h72V62h104" fill="none" stroke="#000" stroke-width="3"/><path d="M168 38l24-32 48 22-18 36z" fill="#FFF" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M192 6c26-3 44 8 48 22" fill="none" stroke="#000" stroke-width="3"/><path d="M44 62V34" stroke="#1B2A7A" stroke-width="5"/><path d="M44 46C44 30 34 22 16 22c0 16 10 26 28 24zM44 38c0-16 10-26 28-26 0 18-12 28-28 26z" fill="#1B2A7A"/><g fill="none" stroke="#1B2A7A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M122 132v18M115 144l7 7 7-7M158 132v18M151 144l7 7 7-7M96 98H74M81 91l-7 7 7 7M184 98h22M199 91l7 7-7 7"/></g></symbol>
+    <symbol id="dibujo-hoyo-3" viewBox="0 0 280 160"><path d="M0 62h56v64h72V62h152v98H0z" fill="#C49A6C"/><path d="M56 96h72v30H56z" fill="#9FB0F2"/><path d="M58 97c8-5 14-5 22 0s14 5 22 0 14-5 24 0" fill="none" stroke="#1B2A7A" stroke-width="3"/><path d="M58 70h68" stroke="#1B2A7A" stroke-width="3" stroke-dasharray="6 5"/><path d="M92 72v16M86 82l6 7 6-7" fill="none" stroke="#1B2A7A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 62h56v64h72V62h152" fill="none" stroke="#000" stroke-width="3"/><text x="92" y="44" fill="#1B2A7A" font-size="17" font-weight="700" text-anchor="middle">Segunda vez</text><circle cx="212" cy="74" r="52" fill="#FFF" stroke="#000" stroke-width="4"/><path d="M212 30v8M212 110v8M168 74h8M248 74h8" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M212 74V46A28 28 0 0 1 236 88z" fill="#E4E8FB"/><path d="M212 74V46M212 74l22 13" stroke="#1B2A7A" stroke-width="5" stroke-linecap="round"/><circle cx="212" cy="74" r="5" fill="#1B2A7A"/></symbol>
+    <symbol id="dibujo-frasco-1" viewBox="0 0 280 160"><path d="M92 34h76v108a10 10 0 0 1-10 10h-56a10 10 0 0 1-10-10z" fill="#9FB0F2"/><path d="M92 112h76v30a10 10 0 0 1-10 10h-56a10 10 0 0 1-10-10z" fill="#C49A6C"/><g fill="#7A4E2A"><circle cx="106" cy="126" r="3"/><circle cx="128" cy="138" r="3"/><circle cx="146" cy="124" r="3"/><circle cx="156" cy="140" r="3"/></g><path d="M98 10h64v10l8 10v112a12 12 0 0 1-12 12h-56a12 12 0 0 1-12-12V30l8-10z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M92 112h76" stroke="#000" stroke-width="2.5"/><g fill="none" stroke="#1B2A7A" stroke-width="3" stroke-linecap="round"><path d="M182 36h8v72h-8M182 116h8v36h-8"/><path d="M78 34v118M72 34h12M72 73h12M72 112h12M72 152h12"/></g><g fill="#1B2A7A" font-size="18" font-weight="700"><text x="200" y="78">agua</text><text x="200" y="140">tierra</text></g></symbol>
+    <symbol id="dibujo-frasco-2" viewBox="0 0 280 160"><g transform="translate(14 11) scale(.9) rotate(14 140 80)"><path d="M104 30h72v104a10 10 0 0 1-10 10h-52a10 10 0 0 1-10-10z" fill="#D9BE9F"/><g fill="#7A4E2A"><circle cx="118" cy="48" r="3"/><circle cx="142" cy="60" r="3.5"/><circle cx="162" cy="46" r="3"/><circle cx="122" cy="84" r="3.5"/><circle cx="152" cy="92" r="3"/><circle cx="134" cy="112" r="3"/><circle cx="162" cy="122" r="3.5"/><circle cx="116" cy="130" r="3"/></g><path d="M126 66c10-10 26-4 26 8s-16 16-24 8" fill="none" stroke="#7A4E2A" stroke-width="3" stroke-linecap="round"/><path d="M110 16h60v6l8 10v102a12 12 0 0 1-12 12h-52a12 12 0 0 1-12-12V32l8-10z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M106 4h68v14h-68z" fill="#1B2A7A" stroke="#000" stroke-width="3" stroke-linejoin="round"/></g><g fill="none" stroke="#1B2A7A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M74 44c-14 20-18 44-10 68M52 52c-10 16-12 34-8 52M212 48c12 20 12 44 0 66M234 56c8 16 8 34 0 50"/></g></symbol>
+    <symbol id="dibujo-frasco-3" viewBox="0 0 280 160"><path d="M92 34h76v40H92z" fill="#9FB0F2"/><path d="M92 74h76v16H92z" fill="#7A4E2A"/><path d="M92 90h76v26H92z" fill="#C49A6C"/><path d="M92 116h76v26a10 10 0 0 1-10 10h-56a10 10 0 0 1-10-10z" fill="#EBD9C2"/><g fill="#7A4E2A"><circle cx="104" cy="126" r="2.5"/><circle cx="118" cy="138" r="2.5"/><circle cx="130" cy="126" r="2.5"/><circle cx="144" cy="140" r="2.5"/><circle cx="156" cy="128" r="2.5"/><circle cx="106" cy="144" r="2.5"/></g><path d="M92 74h76M92 90h76M92 116h76" stroke="#000" stroke-width="2.5"/><path d="M98 16h64v6l8 10v110a12 12 0 0 1-12 12h-56a12 12 0 0 1-12-12V32l8-10z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M94 4h72v14H94z" fill="#1B2A7A" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M160 82h32M160 104h32M160 134h32" stroke="#1B2A7A" stroke-width="3" stroke-linecap="round"/><g fill="#1B2A7A" font-size="18" font-weight="700"><text x="200" y="86">arcilla</text><text x="200" y="110">limo</text><text x="200" y="140">arena</text></g><path d="M52 18a18 18 0 1 0 8 30 20 20 0 0 1-8-30z" fill="#1B2A7A"/><path d="M42 62v24M35 79l7 8 7-8" fill="none" stroke="#1B2A7A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="122" r="12" fill="none" stroke="#1B2A7A" stroke-width="4"/><path d="M42 98v5M42 141v5M18 122h5M61 122h5M25 105l4 4M55 135l4 4M59 105l-4 4M29 135l-4 4" stroke="#1B2A7A" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="dibujo-ph-1" viewBox="0 0 280 160"><path d="M80 66h92l-8 84H88z" fill="#9FB0F2"/><path d="M85 116h82l-3 34H88z" fill="#D9BE9F"/><path d="M74 26h104l-12 126H86z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M80 66h92" stroke="#1B2A7A" stroke-width="3"/><g fill="#7A4E2A"><circle cx="118" cy="82" r="3"/><circle cx="134" cy="98" r="3"/><circle cx="112" cy="108" r="3"/><circle cx="104" cy="134" r="3"/><circle cx="130" cy="140" r="3"/><circle cx="148" cy="128" r="3"/></g><path d="M158 34L256 8" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M108 38c2-22 36-30 48-10" fill="#C49A6C" stroke="#7A4E2A" stroke-width="2"/><path d="M104 40c14-8 40-14 56-12-2 16-14 24-28 26s-26-4-28-14z" fill="#FFF" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><circle cx="230" cy="102" r="32" fill="#FFF" stroke="#000" stroke-width="3.5"/><path d="M230 102V80M230 102l12 8" stroke="#1B2A7A" stroke-width="4.5" stroke-linecap="round"/></symbol>
+    <symbol id="dibujo-ph-2" viewBox="0 0 280 160"><path d="M94 66h92l-8 84h-76z" fill="#9FB0F2"/><path d="M100 124h80l-2 26h-76z" fill="#C49A6C"/><path d="M130 6h20v88h-20z" fill="#FFF" stroke="#000" stroke-width="3"/><path d="M130 70h20v24h-20z" fill="#B79BD6" stroke="#000" stroke-width="3"/><path d="M88 26h104l-12 126h-80z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M94 66h36M150 66h36" stroke="#1B2A7A" stroke-width="3"/><path d="M218 24v44M208 58l10 11 10-11" fill="none" stroke="#1B2A7A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="dibujo-ph-3" viewBox="0 0 280 160"><path d="M126 8h118v144H126z" fill="#FFF" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><g stroke="#000" stroke-width="2.5"><path d="M140 20h42v22h-42z" fill="#F3D3BE"/><path d="M140 46h42v22h-42z" fill="#E2B7CF"/><path d="M140 72h42v22h-42z" fill="#B79BD6"/><path d="M140 98h42v22h-42z" fill="#8193DC"/><path d="M140 124h42v20h-42z" fill="#3F4FA6"/></g><path d="M196 31h32M196 57h32M196 83h32M196 109h32M196 134h32" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 9"/><path d="M36 18h26v90H36z" fill="#FFF" stroke="#000" stroke-width="3"/><path d="M36 70h26v26H36z" fill="#B79BD6" stroke="#000" stroke-width="3"/><path d="M76 83h36M102 73l11 10-11 10" fill="none" stroke="#1B2A7A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 68h102v30H134z" fill="none" stroke="#1B2A7A" stroke-width="5" stroke-linejoin="round"/></symbol>
+    <!-- Respuestas de la prueba del frasco (mismos colores que "frasco-3") -->
+    <symbol id="dibujo-capas-parejas" viewBox="0 0 80 100"><path d="M10 24h60v20H10z" fill="#9FB0F2"/><path d="M10 44h60v11H10z" fill="#7A4E2A"/><path d="M10 55h60v18H10z" fill="#C49A6C"/><path d="M10 73 h60V86a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z" fill="#EBD9C2"/><g fill="#7A4E2A"><circle cx="20" cy="80" r="2.4"/><circle cx="33" cy="88" r="2.4"/><circle cx="45" cy="80" r="2.4"/><circle cx="58" cy="88" r="2.4"/><circle cx="62" cy="79" r="2.4"/></g><path d="M10 44h60M10 55h60M10 73h60" stroke="#000" stroke-width="2"/><path d="M17 4h46v9l7 8v65a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10V21l7-8z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+    <symbol id="dibujo-capas-arena" viewBox="0 0 80 100"><path d="M10 24h60v20H10z" fill="#9FB0F2"/><path d="M10 44h60v6H10z" fill="#C49A6C"/><path d="M10 50 h60V86a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z" fill="#EBD9C2"/><g fill="#7A4E2A"><circle cx="20" cy="58" r="2.4"/><circle cx="36" cy="62" r="2.4"/><circle cx="52" cy="57" r="2.4"/><circle cx="63" cy="65" r="2.4"/><circle cx="24" cy="72" r="2.4"/><circle cx="42" cy="75" r="2.4"/><circle cx="58" cy="78" r="2.4"/><circle cx="18" cy="85" r="2.4"/><circle cx="34" cy="88" r="2.4"/><circle cx="50" cy="89" r="2.4"/></g><path d="M10 44h60M10 50h60" stroke="#000" stroke-width="2"/><path d="M17 4h46v9l7 8v65a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10V21l7-8z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+    <symbol id="dibujo-capas-arcilla" viewBox="0 0 80 100"><path d="M10 24h60v20H10z" fill="#D9BE9F"/><g fill="#7A4E2A"><circle cx="20" cy="31" r="2"/><circle cx="32" cy="38" r="2"/><circle cx="44" cy="30" r="2"/><circle cx="56" cy="37" r="2"/><circle cx="63" cy="29" r="2"/></g><path d="M10 44h60v42H10z" fill="#7A4E2A"/><path d="M10 86 h60V86a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z" fill="#EBD9C2"/><path d="M10 44h60M10 86h60" stroke="#000" stroke-width="2"/><path d="M17 4h46v9l7 8v65a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10V21l7-8z" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/></symbol>
   </svg>
 
   <!-- Franja del aviso de versión de prueba. app.js la llena si REGLAS.validado es false.
@@ -355,7 +402,13 @@ body{min-height:0}
 //   tema       nombre corto que aparece en el semáforo
 //   texto      la pregunta, en lenguaje sencillo y de "usted"
 //   ayuda      explicación opcional debajo de la pregunta
+//   titulo y pasos  (opcional, para las pruebas caseras) nombre de la
+//              prueba y lista de pasos { t: "qué hacer", dibujo: "hoyo-1" }.
+//              La pantalla muestra: nombre, pasos con su dibujo y, abajo,
+//              la pregunta. Los dibujos están en index.html, con el
+//              id "dibujo-" + el nombre; sin dibujo sale solo el texto.
 //   opciones   lista de respuestas; c = verde | amarillo | rojo | sin_dato
+//              (opcional) dibujo: "capas-arena" pone un dibujo al lado
 //   prioridad  1 es lo más urgente. Se usa para elegir las 3 acciones.
 //   accion     qué hacer si sale amarillo o rojo
 //   accionExtra  (opcional) frase que se agrega a la acción según el
@@ -494,10 +547,13 @@ window.REGLAS = {
       id: "p_drenaje",
       cultivo: "todos",
       tema: "Drenaje del suelo",
-      texto:
-        "Prueba del hoyo: ¿cuánto tardó en vaciarse el agua la segunda vez que lo llenó?",
-      ayuda:
-        "Cave un hoyo de unos 30 cm de ancho y 30 cm de hondo en su chacra (si tiene paltos, cerca de ellos). Llénelo de agua y deje que se vacíe. Vuelva a llenarlo y mida el tiempo.",
+      titulo: "Prueba del hoyo",
+      pasos: [
+        { t: "Cave un hoyo de unos 30 cm de ancho y 30 cm de hondo en su chacra (si tiene paltos, cerca de ellos).", dibujo: "hoyo-1" },
+        { t: "Llénelo de agua y deje que se vacíe.", dibujo: "hoyo-2" },
+        { t: "Vuelva a llenarlo y mida el tiempo.", dibujo: "hoyo-3" }
+      ],
+      texto: "¿Cuánto tardó en vaciarse el agua la segunda vez que lo llenó?",
       opciones: [
         { t: "Menos de 4 horas", c: "verde" },
         { t: "Entre 4 y 24 horas", c: "amarillo" },
@@ -517,13 +573,17 @@ window.REGLAS = {
       apura: false, // su acción es para más adelante: en rojo dice "Importante"
       cultivo: "todos",
       tema: "Textura del suelo",
-      texto: "Prueba del frasco: ¿cómo quedaron las capas de tierra?",
-      ayuda:
-        "Llene un frasco transparente hasta un tercio con tierra, complete con agua, agite fuerte y déjelo quieto. Mire las capas al día siguiente.",
+      titulo: "Prueba del frasco",
+      pasos: [
+        { t: "Llene un frasco transparente hasta un tercio con tierra y complete con agua.", dibujo: "frasco-1" },
+        { t: "Tápelo, agite fuerte y déjelo quieto.", dibujo: "frasco-2" },
+        { t: "Mire las capas al día siguiente.", dibujo: "frasco-3" }
+      ],
+      texto: "¿Cómo quedaron las capas de tierra?",
       opciones: [
-        { t: "Capas parejas: arena abajo, limo al medio y algo de arcilla arriba", c: "verde" },
-        { t: "Casi todo es arena", c: "amarillo" },
-        { t: "Casi todo es arcilla y el agua sigue turbia", c: "rojo" },
+        { t: "Capas parejas: arena abajo, limo al medio y algo de arcilla arriba", c: "verde", dibujo: "capas-parejas" },
+        { t: "Casi todo es arena", c: "amarillo", dibujo: "capas-arena" },
+        { t: "Casi todo es arcilla y el agua sigue turbia", c: "rojo", dibujo: "capas-arcilla" },
         { t: "No hice la prueba", c: "sin_dato" }
       ],
       prioridad: 6,
@@ -537,9 +597,13 @@ window.REGLAS = {
       id: "p_ph",
       cultivo: "palta",
       tema: "Acidez del suelo (pH)",
+      titulo: "Prueba de la tira de pH",
+      pasos: [
+        { t: "Mezcle una cucharada de tierra con agua limpia y espere unos minutos.", dibujo: "ph-1" },
+        { t: "Moje la tira.", dibujo: "ph-2" },
+        { t: "Compare el color con la tabla del envase.", dibujo: "ph-3" }
+      ],
       texto: "¿Qué número marcó la tira de pH?",
-      ayuda:
-        "Mezcle una cucharada de tierra con agua limpia, espere unos minutos, moje la tira y compare el color con la tabla del envase.",
       opciones: [
         { t: "Entre 5.5 y 7.0", c: "verde" },
         { t: "Entre 5.0 y 5.4, o entre 7.1 y 7.5", c: "amarillo" },
@@ -1129,16 +1193,30 @@ window.REGLAS = {
   // Es decorativo (aria-hidden): al lado siempre va el texto.
   // "sin_dato" no tiene ícono (así es el diseño): devuelve null.
   function icono(nombre, clase) {
-    if (!document.getElementById("icono-" + nombre)) return null;
+    return usarSimbolo("icono-" + nombre, clase);
+  }
+
+  // Lo mismo con los dibujos de las pruebas caseras (#dibujo-<nombre>),
+  // que pueden ir en un paso o en una respuesta.
+  function dibujo(nombre) {
+    var svg = usarSimbolo("dibujo-" + nombre, "dibujo");
+    // Con las medidas del dibujo, el alto sale solo a partir del ancho.
+    if (svg) svg.setAttribute("viewBox",
+      document.getElementById("dibujo-" + nombre).getAttribute("viewBox"));
+    return svg;
+  }
+
+  function usarSimbolo(id, clase) {
+    if (!document.getElementById(id)) return null;
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg");
     if (clase) svg.setAttribute("class", clase);
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     var uso = document.createElementNS(ns, "use");
-    uso.setAttribute("href", "#icono-" + nombre);
+    uso.setAttribute("href", "#" + id);
     // Navegadores antiguos de Android solo entienden xlink:href
-    uso.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#icono-" + nombre);
+    uso.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#" + id);
     svg.appendChild(uso);
     return svg;
   }
@@ -1678,7 +1756,10 @@ window.REGLAS = {
 
     var error = el("p", { class: "error", role: "alert", hidden: true });
 
-    var formulario = cont("cuerpo", null, { novalidate: true, onsubmit: function (evento) {
+    // Prueba casera con pasos: primero cómo se hace y abajo la pregunta.
+    var conPasos = !!paso.def.pasos;
+
+    var formulario = cont(conPasos ? "cuerpo prueba" : "cuerpo", null, { novalidate: true, onsubmit: function (evento) {
       evento.preventDefault();
       if (esObligatorio(paso) && !estaRespondida(paso)) {
         error.textContent = T.errorObligatorio;
@@ -1703,10 +1784,11 @@ window.REGLAS = {
     agregar(formulario, [
       el("div", { class: "enunciado" }, [
         tipo === "casilla" ? null : rubroDe(paso),
-        partes[0],
+        conPasos ? titulo(paso.def.titulo, null, "pregunta") : partes[0],
+        conPasos ? guiaDe(paso.def.pasos) : null,
         paso.def.ayuda ? el("p", { class: "ayuda", texto: paso.def.ayuda }) : null
       ]),
-      el("div", { class: "respuestas" }, partes.slice(1).concat([error,
+      el("div", { class: "respuestas" }, (conPasos ? partes : partes.slice(1)).concat([error,
       // Abajo: "Atrás" como enlace y "Siguiente" como botón.
       el("div", { class: "acciones-pie" }, [
         el("button", { type: "button", class: "atras", texto: T.botonAtras,
@@ -1733,8 +1815,22 @@ window.REGLAS = {
     });
   }
 
+  // Los pasos de una prueba casera, numerados y cada uno con su dibujo.
+  // El dibujo es un apoyo: el texto del paso siempre va al lado.
+  function guiaDe(pasosPrueba) {
+    return el("ol", { class: "guia" }, pasosPrueba.map(function (p, i) {
+      return el("li", null, [
+        p.dibujo ? dibujo(p.dibujo) : null,
+        el("p", null, [el("b", { texto: String(i + 1) }), el("span", { texto: p.t })])
+      ]);
+    }));
+  }
+
   // Título de la pregunta (31 px). Si no es obligatoria, lo dice debajo.
+  // En las pruebas con pasos el título de la pantalla es el nombre de la
+  // prueba, y la pregunta es un subtítulo que va abajo, con las respuestas.
   function tituloPregunta(paso, contenido) {
+    if (paso.def.pasos) return el("h2", { id: "pregunta-prueba", class: "pregunta" }, contenido);
     return el("h1", { tabindex: "-1", id: "titulo-pantalla", class: "pregunta" }, [
       contenido,
       esObligatorio(paso) ? null : el("span", { class: "nota-campo", texto: T.opcional })
@@ -1848,12 +1944,12 @@ window.REGLAS = {
       return document.getElementById("icono-" + normalizar(o.t));
     });
     var tipoTarjeta = conDibujo ? "ficha" : "opcion";
-    var grupo = el("fieldset", { "aria-labelledby": "titulo-pantalla", class: conDibujo ? "fichas" : "opciones" });
+    var grupo = el("fieldset", { "aria-labelledby": def.pasos ? "pregunta-prueba" : "titulo-pantalla", class: conDibujo ? "fichas" : "opciones" });
     var pares = opciones.map(function (o, i) {
       var marcado = varias ? (Array.isArray(valor) && valor.indexOf(i) !== -1) : valor === i;
       var contenido = conDibujo ?
         [icono(normalizar(o.t)), o.t, icono("check", "marca-ok")] :
-        [el("span", { texto: o.t }), icono("check")];
+        [o.dibujo ? dibujo(o.dibujo) : null, el("span", { texto: o.t }), icono("check")];
       var par = elegible(varias ? "checkbox" : "radio", "campo-" + id, "campo-" + id + "-" + i,
         marcado, contenido, tipoTarjeta);
       par.entrada.addEventListener("change", function () {
